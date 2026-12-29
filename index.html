@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P14 - Réparer le distributeur de perles</title>
+<meta name="description" content="Activité de technologie, classe de 4e : trouver la panne d'un distributeur, la prouver, puis réparer.">
+<style>
+@font-face{font-family:Luciole;src:url(fonts/Luciole-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Luciole;src:url(fonts/Luciole-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--encre:#20262d;--gris:#55606c;--fond:#e4e9ee;--carte:#fff;--trait:#c3ccd5;--bleu:#1d5bab;--bleu-p:#e5eefa;--jaune:#f5c518;--jaune-b:#b58c00;--rouge:#b3261e;--rouge-p:#fdf0ee;--vert:#1c6b45;--vert-p:#e8f4ed;--bois:#c9a26b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 17px/1.55 Luciole,Verdana,Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.25;margin:0}
+h1{font-size:1.35rem}
+h2{font-size:1.3rem;margin-bottom:12px}
+h2:focus,h3:focus{outline:none}
+h3{font-size:1.08rem;margin-bottom:8px}
+p{margin:0 0 10px;max-width:68ch}
+small{font-size:.88em;color:var(--gris)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:3px;border-radius:6px}
+.saut{position:absolute;left:-999px;top:0;background:#fff;padding:12px 16px;z-index:50}
+.saut:focus{left:8px}
+.tete{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--encre);color:#fff;padding:10px 20px;border-bottom:6px solid var(--bois)}
+.tete .titre{flex:1 1 300px;min-width:0}
+.tete .titre p{margin:0;font-size:.85rem;color:#d5dce3}
+.tete :focus-visible{outline-color:var(--jaune)}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#page{max-width:1440px;margin:0 auto;padding:16px 20px 32px}
+.carte{background:var(--carte);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+footer{max-width:1440px;margin:0 auto;padding:12px 20px 32px;color:var(--gris);font-size:.86rem}
+
+/* Boutons : jaune = là où l'on pose la main, comme sur le vrai système */
+.go,.sec,.petit{min-height:46px;border-radius:8px;padding:9px 16px;font-weight:700;border:2px solid var(--encre);background:#fff;text-align:center}
+.go{background:var(--jaune);box-shadow:0 3px 0 var(--jaune-b)}
+.go:active{transform:translateY(3px);box-shadow:none}
+.sec{border-color:var(--bleu);color:var(--bleu)}
+.petit{font-weight:400;border:1px solid var(--gris);padding:8px 12px;font-size:.93rem}
+.tete .cl-btn,.tete .li-btn{min-height:46px}
+.tete .petit{background:transparent;color:#fff;border-color:#aab5c0}
+.go:hover{background:#ffd43c}.sec:hover,.petit:hover{background:var(--bleu-p)}.tete .petit:hover{background:#3a434d}
+button:disabled,[data-marche][aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.lien{background:none;border:0;color:var(--bleu);text-decoration:underline;padding:0 6px;min-height:44px;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.actions+*,.retour:empty+.actions{margin-top:12px}
+.actions .retour{flex:1 1 100%}
+.note{font-size:.92rem;color:var(--gris)}
+.refus{color:var(--rouge)!important;font-weight:700}
+
+/* Formes des pièces : la lettre et la forme, jamais la couleur seule */
+.f{display:inline-block;width:.72em;height:.72em;background:currentColor;vertical-align:-.02em;margin-left:.12em;font-style:normal}
+.f-A{border-radius:50%}
+.f-C{clip-path:polygon(50% 4%,100% 96%,0 96%)}
+.f-D{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.f-E{clip-path:polygon(25% 6%,75% 6%,100% 50%,75% 94%,25% 94%,0 50%)}
+.f-F{clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%)}
+.f-G{clip-path:polygon(50% 0,62% 36%,100% 36%,69% 58%,81% 96%,50% 73%,19% 96%,31% 58%,0 36%,38% 36%)}
+.f-K{clip-path:polygon(50% 0,100% 38%,81% 98%,19% 98%,0 38%)}
+
+/* Accueil */
+#accueil{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.demande{background:#fffdf4;border:2px solid var(--encre);border-radius:4px;position:sticky;top:12px}
+.plainte{font-size:1.35rem;line-height:1.5}
+.signe{color:var(--gris)}
+.mission{border-top:2px dashed var(--trait);padding-top:14px;font-weight:700}
+fieldset{border:0;margin:0 0 18px;padding:0;min-width:0}
+fieldset.etape~fieldset.etape,fieldset.etape~.actions{border:0;margin-top:0;padding-top:0}
+legend{padding:0;font-weight:700;margin-bottom:8px}
+.cartes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cartes.trois{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--trait);border-radius:8px;padding:12px;min-height:48px;cursor:pointer}
+.opt span{min-width:0}
+.opt small{display:block}
+.opt input,.num input,.q input[type=radio],.q input[type=checkbox],.suspects input,.ligne-coche input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--bleu)}
+.opt:has(input:checked),.num:has(input:checked){border-color:var(--bleu);background:var(--bleu-p)}
+.numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-bottom:8px}
+.num{display:flex;gap:8px;align-items:center;border:2px solid var(--trait);border-radius:8px;padding:10px 12px;min-height:52px;cursor:pointer}
+.num input{margin:0}
+.num small{display:block;color:var(--vert);font-weight:700}
+
+/* Étapes */
+.etapes{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 10px;padding:0}
+.etapes button{width:100%;min-height:48px;display:flex;gap:8px;align-items:center;justify-content:center;border:2px solid var(--trait);background:#fff;border-radius:8px;padding:6px 8px;min-width:0}
+.etapes button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--fond);flex:none}
+.etapes button.fait b{background:var(--vert);color:#fff}
+.etapes button.fait b::after{content:"";position:absolute}
+.etapes button[aria-current]{border-color:var(--encre);background:var(--encre);color:#fff}
+.etapes button[aria-current] b{background:#fff;color:var(--encre)}
+.etapes button[aria-disabled=true]{color:var(--gris);background:transparent;border-style:dashed}
+#r-nav{margin:0 0 10px}
+.reglages{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+#quel{font-weight:700}
+.aides,.bascule,.vues,.tours{display:inline-flex;flex-wrap:wrap}
+.aides{margin-left:auto}
+.aides button,.bascule button,.vues button,.tours button{min-height:44px;min-width:44px;padding:6px 12px;border:1px solid var(--gris);background:#fff;margin-left:-1px;font-size:.93rem}
+.aides button[aria-pressed=true],.bascule button[aria-pressed=true]{background:var(--encre);color:#fff;font-weight:700}
+
+/* L'établi à gauche, le travail à droite */
+.deux{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px;align-items:start}
+.etabli{position:sticky;top:10px;min-width:0}
+.travail{min-width:0}
+.travail:focus{outline:none}
+.scene-tete,.sous-scene{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.sous-scene{margin:8px 0}
+.tours{margin-left:auto}
+.scene{position:relative;height:clamp(260px,50vh,480px);background:linear-gradient(#f3f6f9,#dde4ea);border-radius:10px;overflow:hidden;border:1px solid var(--trait)}
+.scene:has(#ccircuit:not([hidden])){height:clamp(270px,58vh,540px);background:#f7f9fb}
+.scene.loupe{background:#eef2f6}
+.couche{position:absolute;inset:0}
+.couche canvas,.couche svg{display:block;width:100%;height:100%}
+.couche canvas{touch-action:pan-y;cursor:grab}
+.couche canvas:focus-visible{outline-offset:-4px}
+.reperes{position:absolute;inset:0;pointer-events:none}
+.reperes button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-width:34px;height:32px;padding:0 7px;border-radius:16px;border:2px solid var(--encre);background:rgba(255,255,255,.93);font-weight:700;font-size:.9rem;line-height:1;white-space:nowrap}
+.reperes button.choisi{background:var(--encre);color:#fff}
+#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#traits path{fill:none;stroke:#20262d;stroke-width:1.2}#traits path.choisi{stroke-width:3}#traits circle{fill:#fff;stroke:#20262d;stroke-width:1.5}
+.cote{display:none;position:absolute;margin:0;bottom:44px;font-size:.8rem;background:rgba(255,255,255,.85);padding:1px 8px;border-radius:4px;pointer-events:none}
+.deux-vues .cote{display:block}.scene:has(#ccircuit:not([hidden])) .cote{display:none!important}
+.cote.g{left:8px}.cote.d{right:8px}
+.deux-vues::after{content:"";position:absolute;left:40%;top:0;bottom:0;border-left:2px solid #fff;pointer-events:none}
+.attente{position:absolute;inset:0;display:grid;place-items:center;margin:0;max-width:none;color:var(--gris);pointer-events:none}
+.alerte{background:#fff8dc;border-left:6px solid var(--jaune);padding:10px 14px;margin:8px 0;max-width:none}
+.eclate{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-size:.93rem}
+.eclate input{width:130px;height:44px;accent-color:var(--bleu)}
+.fiche{font-size:.95rem;min-height:1.6em;margin:0 0 10px;max-width:none}
+.etl{position:absolute;margin:0;background:rgba(255,255,255,.94);border:1px solid var(--gris);border-radius:6px;padding:4px 10px;font-weight:700;font-size:.93rem;bottom:10px}
+.etl.n0{left:25%;transform:translateX(-50%)}.etl.n1{left:75%;transform:translateX(-50%)}
+.etl.long{left:12px;transform:none;bottom:auto}.etl.long.n0{top:10px}.etl.long.n1{top:52%}
+
+/* Le bon de réparation : un ticket qui se remplit au fil du travail */
+.bon{position:relative;background:#fffdf4;padding:20px 18px 12px;--d:14px;-webkit-mask:radial-gradient(circle at 50% 0,#0000 4.5px,#000 5px) 0 0/var(--d) 100% repeat-x;mask:radial-gradient(circle at 50% 0,#0000 4.5px,#000 5px) 0 0/var(--d) 100% repeat-x}
+.bon:has(.tampon){padding-bottom:66px}
+.bon h2{font-size:1rem;margin-bottom:6px}
+.bon dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;margin:0;font-size:.9rem}
+.bon dl div{display:grid;grid-template-columns:minmax(0,8.2em) minmax(0,1fr);gap:8px;border-bottom:1px dotted #a99f7a;padding:4px 0}
+.bon dl div:nth-child(2){grid-column:1/-1;order:-1}
+.bon dt{color:var(--gris)}
+.bon dd{margin:0;overflow-wrap:anywhere}
+.bon .plein dd{font-weight:700}
+.tampon{position:absolute;right:20px;bottom:6px;margin:0;border:4px solid var(--vert);color:var(--vert);font-weight:700;font-size:1.5rem;padding:4px 16px;border-radius:8px;transform:rotate(-8deg);background:rgba(255,253,244,.9)}
+@media (prefers-reduced-motion:no-preference){.tampon{animation:tampon .28s cubic-bezier(.2,1.2,.4,1)}@keyframes tampon{from{transform:rotate(-8deg) scale(1.9);opacity:0}}}
+
+/* Le travail */
+.etape~.etape{margin-top:18px;padding-top:16px;border-top:1px solid var(--trait)}
+.coches{list-style:none;margin:0 0 12px;padding:0}
+.coches li{padding:4px 0 4px 34px;position:relative}
+.coches li::before{content:"";position:absolute;left:2px;top:7px;width:19px;height:19px;border:2px solid var(--gris);border-radius:4px}
+.coches li.fait::before{background:var(--vert);border-color:var(--vert)}
+.coches li.fait::after{content:"";position:absolute;left:9px;top:9px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.q{margin:0 0 14px -4px;border-left:4px solid transparent;padding-left:0}
+.q.ok,.q.non{padding-left:12px}
+.q.ok{border-left-color:var(--vert)}
+.q.non{border-left-color:var(--rouge);border-left-style:dashed}
+.q p{margin-bottom:4px}
+.q label:not([for]){display:flex;gap:10px;align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer}
+.q input[inputmode]{width:5.5em;min-height:46px;border:2px solid var(--gris);border-radius:6px;padding:6px 10px}
+.q .rep{font-size:.93rem;margin:4px 0 0}
+.q.ok .rep{color:var(--vert)}.q.non .rep{color:var(--rouge)}
+.ligne{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;align-items:center}
+.ligne .rep{grid-column:1/-1}
+select,textarea{width:100%;min-height:46px;border:2px solid var(--gris);border-radius:6px;padding:8px 10px;background:#fff}
+textarea{resize:vertical;line-height:1.5}
+.chaine{display:grid;gap:6px;margin-bottom:12px}
+.bloc{border:2px solid var(--encre);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:4px 12px;align-items:center}
+.bloc .q,.fleche .q{margin:0}
+.fleche{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:12px;align-items:center;padding:0 14px}
+.fleche>span{text-align:center;font-size:1.2rem}
+.rang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;border-bottom:1px solid var(--trait)}
+.rang legend{margin-bottom:0}
+.rang .rep{grid-column:1/-1;padding-bottom:8px}
+.retour{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;max-width:none}
+.retour:empty{display:none}
+.retour.info,.retour.ok,.retour.non{padding:10px 14px;border-radius:6px}
+.retour.info{background:var(--bleu-p)}.retour.ok{background:var(--vert-p)}.retour.non{background:var(--rouge-p)}
+.retour .ic{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;background:var(--bleu);font-size:.85rem}
+.retour.ok .ic{background:var(--vert)}.retour.non .ic{background:var(--rouge);border-radius:4px}
+.retour span{min-width:0}
+.description{background:#f4f6f8;border-radius:6px;padding:10px 14px;margin-top:10px}
+.gauche+.gauche{margin-top:10px}
+.arbre{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.arbre li{border:2px solid var(--encre);border-radius:8px;padding:12px 14px}
+.arbre p{margin:0 0 8px}
+.arbre .res{font-weight:700;margin:8px 0 0}
+.arbre .non{color:var(--rouge);margin:8px 0 0}
+.ouinon button,.juge button{min-height:44px;min-width:64px;border:2px solid var(--gris);background:#fff;border-radius:6px;padding:6px 14px;margin:0 8px 6px 0}
+.ouinon button[aria-pressed=true],.juge button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#fff;font-weight:700}
+.suspects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin-bottom:10px}
+.suspects label,.ligne-coche{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:9px 0;cursor:pointer}
+.nouveau{display:grid;gap:12px;background:#f4f6f8;border-radius:8px;padding:14px 16px}
+.nouveau>button{justify-self:start}
+.nouveau .retour{margin:0}
+.tests{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.test{border:2px solid var(--trait);border-radius:8px;padding:12px 14px}
+.test p{margin-bottom:4px}
+.test .actions{margin-top:10px}
+.juge{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:8px 0 0}
+.juge span{margin-right:8px}
+.vide{color:var(--gris)}
+#mesure{margin-top:18px;border:3px solid var(--encre);border-radius:10px;padding:16px 18px}
+#banc .reg{display:flex;flex-wrap:wrap;gap:0 18px;margin-bottom:6px}
+#banc .reg legend{float:left;width:100%;margin-bottom:0}
+.ecran{font-size:1.05rem;border-top:1px solid var(--trait);padding-top:10px}
+.memo{margin-top:12px}
+.memo summary{min-height:44px;padding:9px 0;cursor:pointer;color:var(--bleu);font-weight:700}
+.groupe{margin-bottom:14px}
+.geste{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border-bottom:1px solid var(--trait);padding:8px 0}
+.geste>span{flex:1 1 170px;min-width:0}
+.geste small{display:block}
+.geste.sorti{border-left:4px solid var(--jaune);padding-left:10px}
+.journal{margin:0;padding-left:1.6em}
+.journal .vide{list-style:none;margin-left:-1.6em}
+#rapport{margin-top:18px;padding-top:16px;border-top:1px solid var(--trait)}
+#rapport label{display:block;font-weight:700;margin-bottom:12px}
+#rapport textarea{font-weight:400;margin-top:4px}
+.pouce{background:#fffdf4}
+.serie{margin-bottom:12px}
+.carte-p{border-left:5px solid var(--jaune);padding:6px 0 6px 14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.niv{font-size:.95rem;letter-spacing:2px;color:#6b4e00}
+.oreille,.travail .li-consigne,.demande .li-consigne,.choix .li-consigne{min-width:44px;min-height:44px;border:1px solid var(--gris);border-radius:8px;background:#fff}
+.roles{background:var(--bleu-p);border-radius:8px;padding:10px 16px;margin-bottom:12px}
+.roles p{margin:0}
+#lexique dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 24px}
+#lexique dt{font-weight:700}#lexique dd{margin:0 0 8px}
+
+/* Schéma électrique et multimètre */
+#ccircuit{background:#f7f9fb}
+#ccircuit svg{font:400 17px Luciole,Verdana,sans-serif}
+#ccircuit .fil{fill:none;stroke:#b4231a;stroke-width:5}
+#ccircuit .cordon{fill:none;stroke:#6b7480;stroke-width:9;stroke-linecap:round}
+#ccircuit .pile{fill:#3d8b63;stroke:#1d2329;stroke-width:2}#ccircuit .pile.vide{fill:none;stroke-dasharray:6 5}
+#ccircuit .pile~text{fill:#1d2329}
+#ccircuit .inter{fill:var(--jaune);stroke:#1d2329;stroke-width:2}#ccircuit .levier{stroke:#1d2329;stroke-width:6;stroke-linecap:round}
+#ccircuit .moteur{fill:var(--jaune);stroke:#1d2329;stroke-width:3}#ccircuit .g{font-size:28px;font-weight:700}
+#ccircuit .borne{fill:#dbe4ed;stroke:#1d2329;stroke-width:2}#ccircuit .b{font-weight:700;font-size:18px}
+#ccircuit .t{font-size:17px;fill:#20262d}
+#ccircuit .mm{fill:#f2c21a;stroke:#1d2329;stroke-width:3}#ccircuit .lcd{fill:#dfe8dc;stroke:#1d2329;stroke-width:2}#ccircuit .num{font-size:32px;font-weight:700;white-space:pre}
+#ccircuit .roue{fill:#20262d}#ccircuit .fleche{stroke:#fff;stroke-width:5;stroke-linecap:round}#ccircuit .p{font-size:15px}
+#ccircuit circle.noir{fill:#111;stroke:#fff}#ccircuit circle.rouge{fill:#c62820;stroke:#fff}
+#ccircuit .cable{fill:none;stroke-width:4}#ccircuit .pointe{stroke-width:9;stroke-linecap:round}
+#ccircuit path.noir{stroke:#20262d}#ccircuit path.rouge{stroke:#c62820}
+#ccircuit .table{fill:#efe3cc;stroke:#c9a26b;stroke-width:2}
+
+body[data-poste=moteur] .m-manivelle,body[data-poste=manivelle] .m-moteur{display:none!important}
+body[data-vue=dessin] [data-tour],body[data-vue=dessin] .v3,body:not([data-vue=dessin]) .v2{display:none!important}
+#cimage{width:100%;height:100%;object-fit:contain;background:#eef2f6}
+#impression{display:none}
+
+@media (max-width:1100px){.bon dl{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  #accueil,.deux{grid-template-columns:minmax(0,1fr)}
+  .demande{position:static}
+  .deux{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .etabli{display:contents}
+  .scene{height:clamp(210px,36vh,380px)}
+  .scene:has(#ccircuit:not([hidden])){height:clamp(240px,42vh,420px)}
+  .travail{order:2;margin-top:12px}.bon{order:3;margin-bottom:16px}
+  .etapes button{flex-direction:column;gap:2px;font-size:.78rem;padding:6px 2px}
+  .etapes span{overflow-wrap:anywhere}
+  .aides{margin-left:0}
+}
+@media (max-width:900px) and (min-height:620px){.scene{position:sticky;top:0;z-index:5}}
+@media (max-width:520px){
+  body{font-size:16px}
+  #page{padding:12px 12px 24px}.tete{padding:10px 12px}.carte{padding:14px}
+  .cartes,.suspects{grid-template-columns:minmax(0,1fr)}
+  .etapes{display:flex}.etapes li{flex:1 1 0;min-width:0}.etapes li:has([aria-current]){flex-grow:2.8}
+  .etapes button{flex-direction:row;font-size:.9rem}
+  .etapes button:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .rang{grid-template-columns:minmax(0,1fr)}
+  .ligne,.bloc,.fleche{grid-template-columns:minmax(0,1fr)}
+  .tours{margin-left:0}
+  .plainte{font-size:1.18rem}
+  .reperes button{min-width:28px;height:28px;padding:0 5px;font-size:.8rem}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  body>*:not(#impression){display:none!important}
+  #impression{display:block}
+  #impression h1{font-size:18pt}#impression h2{font-size:13pt;margin:12pt 0 2pt}
+  #impression p{max-width:none;overflow-wrap:anywhere;white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<a class="saut" href="#travail">Aller au travail</a>
+<header class="tete">
+  <div class="titre"><p>Technologie, classe de 4e, séquence P14</p><h1>Réparer le distributeur de perles</h1></div>
+  <div class="barre" id="barre" data-nolecture></div>
+  <div class="barre" data-nolecture>
+    <button type="button" class="petit" id="b-lex" aria-expanded="false" aria-controls="lexique">Lexique</button>
+    <button type="button" class="petit" id="b-reset">Recommencer</button>
+  </div>
+</header>
+
+<main id="page">
+<section id="lexique" class="carte" hidden aria-label="Lexique">
+  <h2>Lexique</h2>
+  <dl>
+    <dt>Symptôme</dt><dd>Ce que l'on voit ou entend quand le système marche mal.</dd>
+    <dt>Diagnostiquer</dt><dd>Chercher la cause d'une panne, avec des tests.</dd>
+    <dt>Protocole</dt><dd>La liste des tests que l'on va faire, dans l'ordre.</dd>
+    <dt>Résultat attendu</dt><dd>Ce que l'on doit trouver si la pièce testée est bonne.</dd>
+    <dt>Tension</dt><dd>Grandeur électrique mesurée en volts (V). Elle montre jusqu'où l'énergie électrique arrive.</dd>
+    <dt>Borne</dt><dd>Petit bloc où l'on branche les fils. Ici : B1, B2, B3 et B4.</dd>
+    <dt>Trémie</dt><dd>L'entonnoir où l'on verse les perles.</dd>
+    <dt>Spire</dt><dd>Le filet qui s'enroule autour de l'axe d'une vis.</dd>
+    <dt>Valider</dt><dd>Refaire l'essai du début pour vérifier que la réparation a réussi.</dd>
+  </dl>
+</section>
+
+<!-- ───────── Accueil : la demande du client et les choix ───────── -->
+<section id="accueil">
+  <div class="demande carte">
+    <h2>La demande du client</h2>
+    <p class="plainte" data-consigne>« Mon distributeur ne donne plus de perles. J'ai 28 sachets à remplir pour samedi. Je ne veux pas le jeter. Pouvez-vous le réparer ? »</p>
+    <p class="signe">Un magasin de loisirs créatifs</p>
+    <p class="mission" data-consigne>Ta mission : trouver la pièce en panne, le prouver, puis la remplacer.</p>
+  </div>
+  <form class="carte choix" id="choix" data-etapes>
+    <fieldset class="etape">
+      <legend>Quel poste ?</legend>
+      <div class="cartes">
+        <label class="opt"><input type="radio" name="poste" value="moteur"><span><b>Avec le moteur</b><small>Des piles font tourner le système. Tu peux utiliser un multimètre. 6 distributeurs.</small></span></label>
+        <label class="opt"><input type="radio" name="poste" value="manivelle"><span><b>Avec la manivelle K <i class="f f-K"></i></b><small>C'est ta main qui fait tourner le système. Un arbre t'aide à chercher. 3 distributeurs.</small></span></label>
+      </div>
+    </fieldset>
+    <fieldset class="etape">
+      <legend>Quelle aide ?</legend>
+      <div class="cartes trois">
+        <label class="opt"><input type="radio" name="aide" value="autonome"><span><b>Autonome</b><small>Je construis tout.</small></span></label>
+        <label class="opt"><input type="radio" name="aide" value="guide"><span><b>Guidé</b><small>J'ai moins de choix à trier et des débuts de phrases.</small></span></label>
+        <label class="opt"><input type="radio" name="aide" value="accompagne"><span><b>Accompagné</b><small>En plus, le premier test est donné en exemple.</small></span></label>
+      </div>
+      <p class="note">Le but est le même pour tous. Tu peux changer d'aide à tout moment.</p>
+    </fieldset>
+    <fieldset class="etape">
+      <legend>Seul ou à deux ?</legend>
+      <div class="cartes">
+        <label class="opt"><input type="radio" name="qui" value="seul"><span><b>Seul</b></span></label>
+        <label class="opt"><input type="radio" name="qui" value="deux"><span><b>À deux</b><small>Un pilote et un vérificateur. Vous changez de rôle en route.</small></span></label>
+      </div>
+    </fieldset>
+    <fieldset class="etape">
+      <legend>Quel distributeur ?</legend>
+      <div class="numeros" id="numeros"></div>
+      <p class="note" id="note-num">Tous les clients disent la même chose, mais les pannes sont différentes.</p>
+    </fieldset>
+    <div class="etape actions">
+      <button type="submit" class="go" id="b-commencer">Prendre ce distributeur</button>
+    </div>
+  </form>
+</section>
+
+<!-- ───────── Atelier ───────── -->
+<div id="atelier" hidden>
+  <nav aria-label="Étapes"><ol class="etapes" id="etapes">
+    <li><button type="button" data-e="decouvrir"><b>1</b><span>Découvrir</span></button></li>
+    <li><button type="button" data-e="constater"><b>2</b><span>Constater</span></button></li>
+    <li><button type="button" data-e="diagnostiquer"><b>3</b><span>Diagnostiquer</span></button></li>
+    <li><button type="button" data-e="reparer"><b>4</b><span>Réparer</span></button></li>
+    <li><button type="button" data-e="valider"><b>5</b><span>Valider</span></button></li>
+  </ol><p class="retour" id="r-nav" role="status"></p></nav>
+  <div class="reglages" data-nolecture>
+    <span id="quel"></span>
+    <button type="button" class="petit" id="b-changer">Changer de distributeur</button>
+    <span class="aides" role="group" aria-label="Aide">
+      <button type="button" data-aide="autonome">Autonome</button><button type="button" data-aide="guide">Guidé</button><button type="button" data-aide="accompagne">Accompagné</button>
+    </span>
+  </div>
+
+  <div class="deux">
+    <div class="etabli">
+      <div class="scene-tete" data-nolecture>
+        <span class="bascule" role="group" aria-label="Type de vue"><button type="button" id="b-3d">3D</button><button type="button" id="b-dessin">Dessin</button></span>
+        <span class="vues" id="vues" role="group" aria-label="Point de vue">
+          <button type="button" data-vue="essai">Tout</button><button type="button" data-vue="engrenages">Engrenages</button><button type="button" data-vue="bac">Bac</button><button type="button" data-vue="arriere">Arrière</button>
+        </span>
+        <span class="tours" id="tours" role="group" aria-label="Tourner et zoomer">
+          <button type="button" data-t="g" aria-label="Tourner vers la gauche">◀</button><button type="button" data-t="d" aria-label="Tourner vers la droite">▶</button><button type="button" data-t="p" aria-label="Zoomer">+</button><button type="button" data-t="m" aria-label="Dézoomer">-</button>
+        </span>
+      </div>
+      <div class="scene" id="scene"><div class="couche" id="c3d"></div><div class="couche" id="c2d" hidden></div><img class="couche" id="cimage" alt="" hidden><div class="couche" id="ccircuit" hidden></div><div class="reperes" id="reperes"></div><p class="cote g">À travers la vitre</p><p class="cote d">Le système entier</p><p class="attente" id="attente">Chargement de la vue 3D...</p></div>
+      <p class="alerte" id="alerte3d" hidden>La vue 3D ne peut pas s'afficher sur cet ordinateur. Le dessin la remplace : tu peux tout faire avec lui.</p>
+      <div class="sous-scene" data-nolecture>
+        <label class="eclate" id="l-eclate">Vue éclatée <input type="range" id="eclate" min="0" max="100" step="5" value="0"></label>
+        <button type="button" class="petit" id="b-capot" aria-pressed="false">Cacher le capot F <i class="f f-F"></i></button>
+        <button type="button" class="petit v2" id="b-image" aria-pressed="false">Voir la vue éclatée</button>
+        <button type="button" class="petit" id="b-tube" aria-pressed="false">Voir dans le tube</button>
+      </div>
+      <p class="fiche" id="fiche" aria-live="polite">Clique sur un repère pour connaître la pièce.</p>
+      <section class="bon" id="bon" aria-label="Bon de réparation"></section>
+    </div>
+
+    <div class="travail" id="travail" tabindex="-1">
+      <div class="roles" id="roles" hidden></div>
+
+      <!-- 1. Découvrir -->
+      <section class="carte" id="e-decouvrir" hidden data-etapes>
+        <h2 tabindex="-1">1. Découvrir le système</h2>
+        <p data-secondaire>Tu as déjà fait la séance 1 ? <button type="button" class="lien" data-aller="constater">Passe à l'étape 2</button></p>
+        <div class="etape">
+          <h3>J'explore</h3>
+          <p data-consigne>Fais ces gestes. Ils se cochent tout seuls.</p>
+          <ul class="coches" id="explore">
+            <li data-x="tourner" class="v3">Tourner autour du système.</li><li data-x="repere" class="v2">Cliquer sur quatre repères.</li><li data-x="eclater">Afficher la vue éclatée.</li><li data-x="capot" class="v3">Cacher le capot F <i class="f f-F"></i>.</li><li data-x="tube" class="v2">Voir dans le tube.</li><li data-x="marche">Faire tourner le système en bon état.</li>
+          </ul>
+          <button type="button" class="go" id="b-sain">Faire tourner</button>
+        </div>
+        <div class="etape quiz" data-quiz="explorer">
+          <div class="q" data-q="dentsA"><p id="q-dentsA" data-consigne>Combien de dents a le pignon A <i class="f f-A"></i> ?</p><input inputmode="numeric" maxlength="3" size="4" aria-labelledby="q-dentsA"> dents</div>
+          <div class="q" data-q="dentsB"><p id="q-dentsB" data-consigne>Combien de dents a la roue B <i class="f f-B"></i> ?</p><input inputmode="numeric" maxlength="3" size="4" aria-labelledby="q-dentsB"> dents</div>
+          <div class="q" data-q="tours"><p id="q-tours" data-consigne>Quand A <i class="f f-A"></i> fait 2 tours, combien de tours fait B <i class="f f-B"></i> ?</p><input inputmode="decimal" maxlength="4" size="4" aria-labelledby="q-tours"> tour(s)</div>
+          <fieldset class="q" data-q="vitesse"><legend data-consigne>La vis tourne donc...</legend><label><input type="radio" name="vitesse" value="plus"> <span>plus vite que le moteur</span></label><label><input type="radio" name="vitesse" value="moins"> <span>moins vite que le moteur</span></label></fieldset>
+          <fieldset class="q" data-q="relie"><legend data-consigne>Quelles pièces l'accouplement C <i class="f f-C"></i> relie-t-il ?</legend><label><input type="radio" name="relie" value="AB"> <span>A <i class="f f-A"></i> et B <i class="f f-B"></i></span></label><label><input type="radio" name="relie" value="BD"> <span>B <i class="f f-B"></i> et D <i class="f f-D"></i></span></label><label><input type="radio" name="relie" value="DE"> <span>D <i class="f f-D"></i> et E <i class="f f-E"></i></span></label></fieldset>
+          <button type="button" class="sec verif">Vérifier</button><p class="retour" role="status"></p>
+          <p class="note" data-secondaire>Pour compter les dents, regarde les pièces de près : <button type="button" class="lien" data-loupe="A">pignon A</button> <button type="button" class="lien" data-loupe="B">roue B</button> <button type="button" class="lien" data-loupe="">revenir au système</button></p>
+          <div class="actions gauche" id="tourne-loupe" hidden><button type="button" class="petit" data-tour="face">De face</button><button type="button" class="petit" data-tour="biais">En biais</button><button type="button" class="petit" data-tour="autre">De côté</button></div>
+        </div>
+        <div class="etape quiz" data-quiz="fonctions">
+          <h3>J'associe chaque pièce à sa fonction</h3>
+          <p data-consigne>Choisis ce que fait chaque pièce. Une fonction ne sert qu'une fois.</p>
+          <div id="fonctions"></div>
+          <button type="button" class="sec verif">Vérifier</button><p class="retour" role="status"></p>
+        </div>
+        <div class="etape quiz" data-quiz="chaine">
+          <h3>Je complète la chaîne d'énergie</h3>
+          <p data-consigne>Choisis le composant de chaque bloc, puis la forme d'énergie qui en sort.</p>
+          <div id="chaine" class="chaine"></div>
+          <button type="button" class="sec verif">Vérifier</button><p class="retour" role="status"></p>
+        </div>
+        <div class="etape quiz" data-quiz="bilan">
+          <h3>Bilan</h3>
+          <fieldset class="q" data-q="rien"><legend data-consigne>« Rien ne tourne. » Dans quels blocs chercher la panne ? Plusieurs réponses.</legend><label><input type="checkbox" value="A"> <span>Alimenter</span></label><label><input type="checkbox" value="D"> <span>Distribuer</span></label><label><input type="checkbox" value="C"> <span>Convertir</span></label><label><input type="checkbox" value="T"> <span>Transmettre</span></label></fieldset>
+          <fieldset class="q" data-q="avance"><legend data-consigne>« Le moteur tourne, mais les perles n'avancent pas. » Dans quel bloc chercher ?</legend><label><input type="checkbox" value="A"> <span>Alimenter</span></label><label><input type="checkbox" value="D"> <span>Distribuer</span></label><label><input type="checkbox" value="C"> <span>Convertir</span></label><label><input type="checkbox" value="T"> <span>Transmettre</span></label></fieldset>
+          <button type="button" class="sec verif">Vérifier</button><p class="retour" role="status"></p>
+        </div>
+        <div class="etape actions"><button type="button" class="go" data-aller="constater">Passer à l'étape 2 : constater</button></div>
+      </section>
+
+      <!-- 2. Constater -->
+      <section class="carte" id="e-constater" hidden data-etapes>
+        <h2 tabindex="-1">2. Constater</h2>
+        <div class="etape">
+          <p class="m-moteur" data-consigne>Ouvre la trappe G <i class="f f-G"></i>. Allume 10 secondes. Regarde à travers la vitre, puis regarde le bac. Ferme la trappe.</p>
+          <p class="m-manivelle" data-consigne>Ouvre la trappe G <i class="f f-G"></i>. Tourne la manivelle, 10 tours. Regarde à travers la vitre, puis regarde le bac. Ferme la trappe.</p>
+          <div class="actions gauche">
+            <button type="button" class="sec" id="b-trappe" aria-pressed="false">Ouvrir la trappe G <i class="f f-G"></i></button>
+            <button type="button" class="go" id="b-essai"><span class="m-moteur">Allumer 10 secondes</span><span class="m-manivelle">Tourner 10 tours</span></button>
+          </div>
+          <p class="retour" id="r-essai" role="status"></p>
+          <div class="actions gauche">
+            <button type="button" class="petit" id="b-decrire">Décrire ce qui se passe</button>
+            <button type="button" class="petit" id="b-compare">Revoir un système en bon état</button>
+          </div>
+          <p class="description" id="description" hidden></p>
+          <p class="note" data-secondaire>Le trait blanc sur l'axe rouge t'aide à voir si la vis D <i class="f f-D"></i> tourne.</p>
+        </div>
+        <div class="etape">
+          <p data-consigne>Note ce que tu as vu.</p>
+          <div id="constat"></div>
+          <button type="button" class="sec" id="b-constat">Vérifier mon constat</button><p class="retour" id="r-constat" role="status"></p>
+        </div>
+        <div class="etape">
+          <label for="symptome" data-consigne>Écris le symptôme en une phrase. Tu peux aussi la dicter à ton binôme.</label>
+          <textarea id="symptome" rows="2" maxlength="300"></textarea>
+        </div>
+        <div class="etape actions"><button type="button" class="go" id="b-vers3">Passer à l'étape 3 : diagnostiquer</button><p class="retour" id="r-vers3" role="status"></p></div>
+      </section>
+
+      <!-- 3. Diagnostiquer -->
+      <section class="carte" id="e-diagnostiquer" hidden data-etapes>
+        <h2 tabindex="-1">3. Diagnostiquer</h2>
+        <div class="etape m-manivelle" id="arbre-bloc">
+          <p data-consigne>Suis l'arbre du haut vers le bas. Arrête-toi au premier NON.</p>
+          <ol class="arbre" id="arbre"></ol>
+        </div>
+        <div class="etape">
+          <h3>Les suspects</h3>
+          <p data-consigne>Quelles pièces peuvent causer ce symptôme ? Coche toutes celles qui sont possibles.</p>
+          <div class="suspects" id="suspects"></div>
+          <button type="button" class="sec" id="b-suspects">Vérifier mes suspects</button><p class="retour" id="r-suspects" role="status"></p>
+        </div>
+        <div class="etape">
+          <h3>Le protocole</h3>
+          <p data-consigne>Écris un test à la fois : une seule pièce par test. Écris le résultat attendu avant de tester.</p>
+          <div class="nouveau" id="nouveau">
+            <label>Je teste <select id="n-piece"></select></label>
+            <label>Comment ? <select id="n-methode"></select></label>
+            <label>Résultat attendu si la pièce est bonne <select id="n-attendu"></select></label>
+            <button type="button" class="sec" id="b-ajouter">Ajouter ce test</button>
+            <p class="retour" id="r-ajouter" role="status"></p>
+          </div>
+          <ol class="tests" id="tests"></ol>
+        </div>
+        <div id="mesure" hidden>
+          <h3 id="mesure-titre" tabindex="-1">Le test</h3>
+          <div id="mesure-corps"></div>
+        </div>
+        <div class="etape">
+          <h3>La conclusion</h3>
+          <div class="nouveau">
+            <label>La pièce en panne est <select id="c-piece"></select></label>
+            <label>Notre preuve <select id="c-preuve"></select></label>
+            <button type="button" class="go" id="b-conclure">Conclure</button>
+            <p class="retour" id="r-conclure" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Réparer -->
+      <section class="carte" id="e-reparer" hidden data-etapes>
+        <h2 tabindex="-1">4. Réparer</h2>
+        <p data-consigne>Remplace la pièce en panne. La bonne pièce est dans la boîte. À toi de trouver l'ordre, puis remonte tout.</p>
+        <div class="etape"><div id="gestes"></div><p class="retour" id="r-geste" role="status"></p></div>
+        <div class="etape"><h3>Mes étapes</h3><ol class="journal" id="journal"></ol></div>
+        <div class="etape actions"><button type="button" class="go" id="b-vers5">Passer à l'étape 5 : valider</button><p class="retour" id="r-vers5" role="status"></p></div>
+      </section>
+
+      <!-- 5. Valider -->
+      <section class="carte" id="e-valider" hidden data-etapes>
+        <h2 tabindex="-1">5. Valider</h2>
+        <div class="etape">
+          <p data-consigne>Refais l'essai de l'étape 2, dans les mêmes conditions.</p>
+          <div class="actions gauche">
+            <button type="button" class="sec" id="b-trappe2" aria-pressed="false">Ouvrir la trappe G <i class="f f-G"></i></button>
+            <button type="button" class="go" id="b-essai2"><span class="m-moteur">Allumer 10 secondes</span><span class="m-manivelle">Tourner 10 tours</span></button>
+            <button type="button" class="petit" id="b-decrire2">Décrire ce qui se passe</button>
+          </div>
+          <p class="retour" id="r-essai2" role="status"></p><p class="description" id="description2" hidden></p>
+          <fieldset class="q" id="bilan-essai"><legend>Ton constat</legend><label><input type="checkbox" value="tourne"> <span>Tout tourne bien.</span></label><label><input type="checkbox" value="perles"> <span>Les perles sortent bien.</span></label></fieldset>
+          <button type="button" class="sec" id="b-valider">Valider la réparation</button><p class="retour" id="r-valider" role="status"></p>
+        </div>
+        <div id="rapport" hidden>
+          <h3>Mon rapport au client</h3>
+          <p data-consigne>Complète le rapport. Il reste sur cet ordinateur : rien n'est envoyé.</p>
+          <label>Symptôme constaté <textarea data-r="symptome" rows="2" maxlength="400"></textarea></label>
+          <label>Cause trouvée <textarea data-r="cause" rows="2" maxlength="400"></textarea></label>
+          <label>Preuve : test et résultat <textarea data-r="preuve" rows="2" maxlength="400"></textarea></label>
+          <label>Réparation faite <textarea data-r="reparation" rows="2" maxlength="400"></textarea></label>
+          <label>Essai final <textarea data-r="essai" rows="2" maxlength="400"></textarea></label>
+          <div class="actions gauche"><button type="button" class="sec" id="b-imprimer">Imprimer mon rapport</button><button type="button" class="go" id="b-autre">Réparer un autre distributeur</button></div>
+          <p class="note">Écris ton prénom à la main sur la feuille imprimée.</p>
+        </div>
+      </section>
+
+      <!-- Coups de pouce -->
+      <section class="carte pouce" id="pouce" data-nolecture aria-label="Coups de pouce"></section>
+    </div>
+  </div>
+</div>
+</main>
+<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-29a</span></footer>
+<div id="impression" aria-hidden="true"></div>
+<script>window.CONFORT_LECTURE={hote:"#barre",racine:"#page",fonts:"fonts/"};window.LECTURE_IMMERSIVE={hote:"#barre",racine:"#page",sectionsFermees:"",selecteurs:"h1,h2,h3,legend,p,li,dt,dd,label,.opt b,.opt small"};</script>
+<script src="js/confort-lecture.js" defer></script>
+<script src="js/lecture-immersive.js" defer></script>
+<script>
+(function () {
+"use strict";
+/* Le dessin : même commande que la vue 3D, pour les ordinateurs sans 3D ou au choix de l'élève.
+   À gauche les engrenages vus de face, en dessous le système vu de côté. */
+function Dessin(boite, o) {
+  const X = x => 250 + 2.3 * x, Y = z => 530 - 2.3 * z, C = { bois: "#dcb87f", noir: "#4b525c", bleu: "#2468cc", rouge: "#d02a20", jaune: "#f2c21a", metal: "#9aa2ab", tilleul: "#f0dfb4", vert: "#3d8b63" };
+  const S = { variante: "moteur", alt: {}, sorties: [], capot: true, tube: false, trappe: false, vide: false, comp: null, bac: 0, chutes: [], m: null, fin: null, a: { A: 0, B: 0, C: 0, D: 0 } };
+  const r = (x, y, l, h, c, p) => '<rect x="' + x + '" y="' + y + '" width="' + l + '" height="' + h + '" fill="' + c + '" ' + (p || "") + "/>", T = (x, y, t, p) => '<text x="' + x + '" y="' + y + '" ' + (p || "") + ">" + t + "</text>";
+  const BORD = 'stroke="#1d2329" stroke-width="2" stroke-linejoin="round"', COUL = ["#e4572e", "#17bebb", "#ffc914", "#6a4c93", "#76b041", "#f49fbc"];
+  function dents(z, m, k, garde) {   // contour d'une roue dentée
+    const R = m * z / 2 * k, ra = R + m * k, rf = R - 1.25 * m * k, pas = 2 * Math.PI / z, P = [];
+    for (let i = 0; i < z; i++) { const t = i * pas, q = (ray, d) => P.push((ray * Math.cos(t + d)).toFixed(1) + "," + (-ray * Math.sin(t + d)).toFixed(1)); q(rf, -.5 * pas); if (garde && !garde(i)) { q(rf, 0); continue; } q(rf, -.32 * pas); q(R, -.25 * pas); q(ra, -.12 * pas); q(ra, .12 * pas); q(R, .25 * pas); q(rf, .32 * pas); }
+    return '<polygon points="' + P.join(" ") + '" fill="' + C.bleu + '" ' + BORD + "/>";
+  }
+  const hexa = (R, c) => '<polygon points="' + [0, 1, 2, 3, 4, 5].map(i => (R * Math.cos(i * Math.PI / 3)).toFixed(1) + "," + (R * Math.sin(i * Math.PI / 3)).toFixed(1)).join(" ") + '" fill="' + c + '" ' + BORD + "/>";
+  const roueA = (k, alt) => dents(16, 1.5, k, alt ? i => i < 8 || i > 13 : null) + hexa(4 * k, "#1b4f9f"), roueB = k => dents(32, 1.5, k) + hexa(4.6 * k, "#1b4f9f");
+  const manchon = (k, alt) => '<circle r="' + 8 * k + '" fill="' + C.bleu + '" ' + BORD + "/>" + (alt ? '<circle r="' + 4.9 * k + '" fill="#eef2f6" ' + BORD + "/>" : hexa(5.4 * k, "#eef2f6"));
+  function vis(k, alt, dec) {        // vis de profil, longueur 172 mm
+    let h = r(0, -4 * k, 172 * k, 8 * k, C.rouge, BORD);
+    for (let i = 0; i < 6; i++) { if (alt && (i === 2 || i === 3)) continue; const x = (46 + 20 * i + (dec || 0)) * k; h += '<path d="M' + x + "," + 14 * k + " C" + (x + 4 * k) + "," + 14 * k + " " + (x + 7 * k) + "," + -14 * k + " " + (x + 11 * k) + "," + -14 * k + '" fill="none" stroke="#1d2329" stroke-width="' + (4.2 * k) + '" stroke-linecap="round"/><path d="M' + x + "," + 14 * k + " C" + (x + 4 * k) + "," + 14 * k + " " + (x + 7 * k) + "," + -14 * k + " " + (x + 11 * k) + "," + -14 * k + '" fill="none" stroke="' + C.rouge + '" stroke-width="' + (3 * k) + '" stroke-linecap="round"/>'; }
+    return h + r(168 * k, -11 * k, 4 * k, 22 * k, C.rouge, BORD);
+  }
+  const g = (id, x, y, h) => '<g data-g="' + id + '" transform="translate(' + x + "," + y + ')">' + h + "</g>", la = k => !S.sorties.includes(k);
+  const CASE = { E: [650, 76], F: [735, 76], D: [640, 134], C: [640, 196], B: [715, 200], A: [800, 200], P: [650, 260], I: [745, 260], R: [820, 260] };
+  const FA = [272, 166], FB = [146, 166], KF = 3.5;
+  function peindre() {
+    const v = S.variante === "moteur"; let h = '<svg viewBox="0 0 900 600" role="img" aria-label="Dessin du distributeur : engrenages de face, système de côté">';
+    if (S.comp) {
+      const id = S.comp, a = S.alt2, un = k => ({ A: roueA(8.5, k), B: roueB(5.2), C: manchon(17, k), D: vis(3.6, k) }[id]);
+      h += id === "D" ? g("x", 140, 190, un(a)) + g("y", 140, 420, un(false)) : g("x", 235, 310, un(a)) + g("y", 665, 310, un(false)); boite.innerHTML = h + "</svg>"; return;
+    }
+    /* Engrenages de face */
+    h += r(8, 8, 390, 292, "#f4f7fa", 'rx="10" stroke="#9aa5b1" stroke-width="2"') + T(24, 288, "Vus de face", 'font-size="22" fill="#20262d"');
+    if (la("B")) h += g("fB", ...FB, roueB(KF)); if (la("A")) h += g("fA", ...FA, roueA(KF, S.alt.A));
+    /* Système vu de côté */
+    h += r(X(-105), Y(0), 2.3 * 350, 26, C.bois, BORD) + [-92, 60, 225].map(x => r(X(x), Y(0) + 26, 32, 14, C.noir, 'rx="4"')).join("");
+    if (v) {
+      h += r(X(-100), Y(8), 2.3 * 98, 18, C.noir, BORD) + r(X(-45), Y(80), 2.3 * 32, 2.3 * 30, C.jaune, BORD + ' rx="6"') + r(X(-38), Y(50), 2.3 * 8, 2.3 * 42, C.noir);
+      h += r(X(-92), Y(21), 108, 28, C.vert, BORD + ' rx="6"'); if (la("P")) h += r(X(-92) + 12, Y(21) - 24, 108, 26, C.vert, BORD + ' rx="6"') + r(X(-92) + 120, Y(21) - 16, 7, 10, C.metal, BORD);
+      if (la("I")) h += r(X(-33), Y(30), 2.3 * 22, 2.3 * 22, C.jaune, BORD + ' rx="4"') + r(X(-29), Y(34), 2.3 * 12, 9, C.noir, 'rx="3"'); if (la("R")) h += '<path d="M' + X(-78) + "," + Y(8) + " C" + X(-76) + "," + Y(48) + " " + X(-52) + "," + Y(48) + " " + X(-50) + "," + Y(8) + '" fill="none" stroke="#6b7480" stroke-width="7" stroke-linecap="round"/>';
+    } else h += r(X(-24), Y(69), 2.3 * 20, 14, C.jaune, BORD) + '<g data-g="k"></g>';
+    h += r(X(-10), Y(104), 24, Y(0) - Y(104), C.bois, BORD) + r(X(66), Y(104), 27, Y(0) - Y(104), C.bois, BORD);
+    /* Transmission de côté */
+    if (la("A")) h += r(X(4), Y(66 + 13.5), 2.3 * 12, 2.3 * 27, "#9dbbe6", 'stroke="#1b4f9f" stroke-width="2" stroke-dasharray="6 5"');
+    if (la("B")) h += r(X(4), Y(66 + 25.5), 2.3 * 12, 2.3 * 51, C.bleu, BORD) + '<g data-g="cB"></g>' + r(X(16), Y(70), 2.3 * 13, 2.3 * 8, C.bleu, BORD);
+    if (la("D")) h += r(X(50), Y(70), 2.3 * 17, 2.3 * 8, C.rouge, BORD) + '<g data-g="cD"></g>'; if (la("C")) h += r(X(28), Y(74), 2.3 * 24, 2.3 * 16, C.bleu, BORD) + '<g data-g="cC"></g>';
+    if (la("F") && S.capot) h += r(X(-10) - 4, Y(108), 2.3 * 87 + 8, 9, "#9fd0ea", 'opacity=".85" stroke="#4d8fb3" stroke-width="2"') + r(X(0), Y(104), 2.3 * 66, Y(0) - Y(104), "#9fd0ea", 'opacity=".22"') + r(X(3), Y(112), 12, 10, C.metal, BORD) + r(X(58), Y(112), 12, 10, C.metal, BORD);
+    /* Tube, trémie, trappe, bec, bac */
+    const op = S.tube ? 'opacity=".22"' : "";
+    if (S.tube) h += '<g data-g="vis" transform="translate(' + X(40) + "," + Y(66) + ')">' + vis(2.3, false, 0) + "</g>";
+    h += '<g data-g="dans"></g>' + r(X(78), Y(84), 2.3 * 112, 2.3 * 36, C.noir, BORD + " " + op) + '<path d="M' + X(98) + "," + Y(84) + " V" + Y(108) + " L" + X(80) + "," + Y(146) + " H" + X(148) + " L" + X(130) + "," + Y(108) + " V" + Y(84) + ' Z" fill="' + C.noir + '" ' + BORD + " " + op + "/>";
+    h += '<path d="M' + X(100) + "," + Y(110) + " L" + X(86) + "," + Y(141) + " H" + X(142) + " L" + X(128) + "," + Y(110) + ' Z" fill="#2f353d"/><g>' + [...Array(38)].map((_, i) => { const l = Math.floor(i / 8), q = i % 8; return '<circle cx="' + (X(103 - 1.7 * l) + (q + (l % 2) * .4) * (8.2 + l * 1.1)) + '" cy="' + (Y(112) - l * 13) + '" r="6" fill="' + COUL[(i * 5 + l) % 6] + '"/>'; }).join("") + "</g>";
+    h += '<g data-g="G" transform="translate(' + (S.trappe ? 60 : 0) + ',0)">' + r(X(94), Y(106), 2.3 * 58, 11, C.tilleul, BORD) + "</g>" + (S.trappe ? r(X(101), Y(105), 2.3 * 26, 9, "#2f353d") + [0, 1, 2, 3].map(i => '<circle cx="' + (X(104) + i * 16) + '" cy="' + (Y(103) + 1) + '" r="5" fill="' + COUL[i] + '"/>').join("") : "");
+    h += r(X(190), Y(104), 27, Y(0) - Y(104), C.bois, BORD); if (la("E")) h += '<path d="M' + X(202) + "," + Y(86) + " H" + X(217) + " V" + Y(48) + " H" + X(206) + " V" + Y(52) + " H" + X(202) + ' Z" fill="' + C.noir + '" ' + BORD + "/>" + r(X(217), Y(81), 9, 12, C.metal, BORD) + r(X(217), Y(58), 9, 12, C.metal, BORD);
+    h += '<g data-g="chute"></g>' + r(X(203), Y(38), 2.3 * 38, 2.3 * 38, "#4b525c", 'fill-opacity=".22" stroke="#4b525c" stroke-width="3"') + '<g data-g="bac"></g>';
+    /* Pièces posées sur la table */
+    if (S.sorties.length) {
+      h += r(612, 6, 282, 282, "#fff", 'rx="10" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="8 6"');
+      const p = { E: r(-16, -26, 32, 54, C.noir, BORD), F: r(-34, -12, 90, 22, "#9fd0ea", 'stroke="#4d8fb3" stroke-width="2"'), D: vis(1.3, S.alt.D), C: manchon(2.6, S.alt.C), B: roueB(1.45), A: roueA(1.9, S.alt.A), P: r(-24, -13, 62, 26, C.vert, BORD + ' rx="6"') + r(38, -6, 6, 12, C.metal, BORD), I: r(-22, -20, 44, 40, C.jaune, BORD + ' rx="4"'), R: '<path d="M-20,14 C-16,-26 16,-26 20,14" fill="none" stroke="#6b7480" stroke-width="7" stroke-linecap="round"/>' };
+      for (const k of S.sorties) h += g("t" + k, ...CASE[k], p[k]);
+    }
+    boite.innerHTML = h + "</svg>"; bouge();
+  }
+  const G = id => boite.querySelector('[data-g="' + id + '"]');
+  function bouge() {                 // ne redessine que ce qui tourne ou tombe
+    const a = S.a, deg = 180 / Math.PI; let e;
+    if ((e = G("fA"))) e.setAttribute("transform", "translate(" + FA + ") rotate(" + (-a.A * deg) + ")"); if ((e = G("fB"))) e.setAttribute("transform", "translate(" + FB + ") rotate(" + (-a.B * deg + 5.625) + ")");
+    const raies = (ang, n, R, x, l, c) => { let h = ""; for (let i = 0; i < n; i++) { const t = ang + i * 2 * Math.PI / n; if (Math.cos(t) > 0) h += '<path d="M' + X(x) + "," + Y(66 + R * Math.sin(t)) + " h" + l + '" stroke="' + c + '" stroke-width="' + (n > 2 ? 3 : 7 * Math.cos(t)) + '"/>'; } return h; };
+    if ((e = G("cB"))) e.innerHTML = raies(a.B, 32, 24.5, 4, 2.3 * 12, "#143c7c"); if ((e = G("cC"))) e.innerHTML = raies(a.C, 1, 6.5, 32, 2.3 * 14, "#143c7c"); if ((e = G("cD"))) e.innerHTML = raies(a.D, 1, 3.4, 54, 2.3 * 11, "#fff");
+    if ((e = G("k"))) { const z = 66 + 30 * Math.cos(a.A); e.innerHTML = r(X(-24), Math.min(Y(z), Y(66)) - 6, 16, Math.abs(Y(z) - Y(66)) + 12, C.jaune, BORD) + r(X(-44), Y(z) - 11, 2.3 * 22, 22, C.jaune, BORD + ' rx="8"'); }
+    if ((e = G("vis"))) e.innerHTML = vis(2.3, false, 20 * ((-a.D / (2 * Math.PI)) % 1));
+    if ((e = G("dans"))) e.innerHTML = S.tube && !S.vide ? [...Array(16)].map((_, i) => '<circle cx="' + (X(84) + (i * 15.4 + (-a.D / (2 * Math.PI)) * 46) % 246) + '" cy="' + (Y(56) + i * 7 % 9) + '" r="5" fill="' + COUL[i % 6] + '"/>').join("") : "";
+    if ((e = G("chute"))) e.innerHTML = S.chutes.map((c, i) => '<circle cx="' + (X(209) + c.t * 14) + '" cy="' + (Y(48) + 80 * c.t * c.t) + '" r="6" fill="' + COUL[c.c] + '"/>').join("");
+    if ((e = G("bac"))) e.innerHTML = [...Array(Math.min(48, S.bac))].map((_, i) => '<circle cx="' + (X(206) + (i % 6) * 13 + (Math.floor(i / 6) % 2) * 6) + '" cy="' + (Y(3) - Math.floor(i / 6) * 10.5) + '" r="6" fill="' + COUL[i * 5 % 6] + '"/>').join("");
+  }
+  let avant = 0, tourne = false, ordre = 0;
+  function image(t) {
+    const brut = Math.min(.5, Math.max(0, (t - avant) / 1000)); avant = t; const a = S.a;
+    for (let q = brut; q > 1e-6 && S.m; q -= .05) {
+      const m = S.m, dt = Math.min(.05, q);
+      m.t += dt; const da = 2 * Math.PI * dt; if (m.A === "t") a.A += da; const loc = (((180 - a.A * 180 / Math.PI) % 360) + 360) % 360, prise = loc < 168 || loc > 305;
+      const pas = q => m.A !== "t" || q === "n" ? 0 : q === "s" ? (prise ? da / 2 : 0) : da / 2, dd = pas(m.D); a.B -= pas(m.B); a.C -= pas(m.C); a.D -= dd;
+      if (!m.ferme && dd) { m.du += dt * m.debit / 10 * (m.D === "s" ? 1.6 : 1); while (m.du >= 1) { m.du--; S.chutes.push({ t: 0, c: ordre++ % 6 }); } }
+      if (m.t >= m.duree) { S.m = null; const f = S.fin; S.fin = null; if (f) setTimeout(f, 0); }
+    }
+    S.chutes = S.chutes.filter(c => (c.t += brut * 2.4) < 1 || (S.bac++, false)); bouge(); if (S.m || S.chutes.length) requestAnimationFrame(image); else tourne = false;
+  }
+  const lancer = () => { if (!tourne) { tourne = true; avant = performance.now(); requestAnimationFrame(image); } }, refaire = (k, v) => { if (JSON.stringify(S[k]) !== JSON.stringify(v)) { S[k] = v; peindre(); } };
+  const api = {
+    variante: v => refaire("variante", v), pieces: a => refaire("alt", a || {}), capot: v => refaire("capot", v), voirTube: v => refaire("tube", v), trappe: v => refaire("trappe", !!v), vider: v => refaire("vide", !!v), sorties: L => refaire("sorties", [...L]),
+    vue() {}, eclater() {}, deux() {}, bouger() {}, zoomer() {}, tourPiece() {}, taille() {},
+    comparer(id, alt) { if (S.comp !== id || S.alt2 !== !!alt) { S.comp = id; S.alt2 = !!alt; peindre(); } },
+    marche: m => new Promise(ok => { api.stop(); S.bac = 0; S.m = { t: 0, du: 0, ...m }; S.fin = ok; lancer(); }),
+    stop() { S.m = null; S.chutes = []; const f = S.fin; S.fin = null; if (f) f(false); if (!S.comp) bouge(); },
+    points(poste) {
+      const l = boite.clientWidth, h = boite.clientHeight, k = Math.min(l / 900, h / 600), dx = (l - 900 * k) / 2, dy = (h - 600 * k) / 2, R = {}, s = x => S.sorties.includes(x);
+      const P = { A: s("A") ? CASE.A : [FA[0] + 34, FA[1] - 22], B: s("B") ? CASE.B : [FB[0] - 40, FB[1] - 40], C: s("C") ? CASE.C : [X(40), Y(80)], D: s("D") ? [CASE.D[0] + 120, CASE.D[1]] : [X(150), Y(66)], E: s("E") ? CASE.E : [X(210), Y(92)], F: s("F") ? CASE.F : [X(33), Y(108)], G: [X(160), Y(108)], K: [X(-34), Y(100)], P: [X(-74), Y(6)], I: s("I") ? CASE.I : [X(-22), Y(18)], M: [X(-29), Y(84)] };
+      for (const q in P) R[q] = [dx + P[q][0] * k, dy + P[q][1] * k]; return R;
+    }, etat: () => ({ ...S })
+  };
+  peindre(); return api;
+}
+
+/* P14 - Réparer un système technique. Romain Blanchard, professeur de Technologie.
+   Aucun envoi réseau : la progression reste dans cet onglet (sessionStorage). */
+const CLES = {"sel":"9d484bff738f2f8f","t":2.4,"h":{"00a8f86f53a3":["50628e164716fa","92a0097b570c0d"],"0301d22c5c90":["7148818913630c"],"0423a3c72a40":["7c77edf330c668"],"078ab39253af":["2370714e736846","33f0e87e362b47"],"0cd9bd3dc25f":["469a4070303b21"],"0cf5b15b7914":["b463b52d6af230"],"0f30dc61a19b":["2a538c0a38faca"],"16a1cf775927":["8576d36fe50269"],"249b24bfe75d":["3de19d80435d00"],"24ae905003d6":["20baa7263f16a8","257d869ce4c87c","ce356a72272578"],"296f49c31dd5":["fa388447d4cfc0"],"2a73392f222b":["1e55aeb3840e10","aa2288891a55d2"],"2e1ab2e67e49":["23f13f618f139b"],"3272be70ca02":["289d9bd04d0484"],"41c1534c3a67":["c70297f09f766d"],"43b91c9d84d7":["bda55ed1c945be"],"458ea083c6b3":["b621bcb966ebe0"],"57605e4cf9da":["a977cc70f33658"],"57e382710af8":["cf4f3d1f850106"],"5bed38b18aeb":["8f3562dd2122a5"],"5c3d5cae5823":["9615b2cd2482e4","b3c250eb9e3d35","bbdbfc9820e032"],"5cb6a18523bb":["b2f86c97efa85e"],"5d7feed81ec7":["713a518cda00ac"],"610ae8d961cb":["77620b6ca7a7df"],"6b89cff1d5a0":["bc874d2ef83185","e6f429573453f7"],"6dd116074f8d":["5e16b2de39894a"],"70779e05ce09":["605a04ba320c89"],"75b485a16c03":["28574cc7b1e2ff","be5619a784ecb4"],"7b305d78f557":["92951df6a7ccbf","c9f9a64132dbfb"],"7e37b36b31fb":["c7d6d9ebcc496b"],"8244932a9d42":["caa5604997d0bd"],"863ce3ea5489":["d87692f46f0600"],"928dcca6dda9":["fed1477a7da7fb"],"9f03be1e91cd":["07b41210b1b93a"],"a2334a14c1ea":["23445b77fd72d9"],"b5258fec4d44":["01a8e17d60d4a6"],"c29b91a53032":["065d61039976d6"],"c49a37b4ee2c":["58743a6776e98d"],"c797dc1b246e":["75831921f56bfc"],"c81beb0a85f3":["6ad35a958ef7ea"],"ca9c6dc46fab":["7fb8d07422dee5"],"cc23caee1c0e":["73c32be9a68d80"],"d1632ee0c4b3":["ee856a1480a385"],"e2d7ddf0750b":["7b7ab51474013d"],"e484e5be6d85":["83603e1faa9304"],"f1bb8cb1cc3d":["a06f33a771f4d5"],"f2a9ea480c57":["106634dce89e45"],"f959d679e85e":["6df4c7ae533082"],"fe209470e6a0":["d8b946f08deee3"]},"d":{"1":"58ad0fb5eed108b425eb7a51c7e0eff5cd04595fc5c6318e4dae706a40cbfef356d7ebec81bc4806ac04ea6943dee8c4b4e280d72ae7292efa8325b2d614053852a95520fa204c9d0c15ecf3fec165c8ba4f508615ac40353878a68b2a65d3e152b7d3fec4dd80dc60051c85e21c5e25a27032fcb45f0a34366f70c4dfa5fa2e222055d709d3b4e41a172c023c5b543290bca55d3353b4cd0fce378ff1dee20e30aa97d7b74232e6e15fb49c943949c4b6673310d3a0d3c53e455f7c7e1c2bcb0f24ec164b76b63a878887a0167fef9f2bc38cbb758d5f978df77945d4c1c6e0da3bd84fc95c1e5e7bf393f109e170973dacee111751d7a77b86a6e4f784912b","2":"55dbdcde800551e88c90c9b1109812f774b770b101fab1dbd858fb3862a2103912f5d7908a0e5e50891ef281937f26e5d987a96f40458a902cc56b702bea68e92816810bef488d00033a88babf08a5ef5164c0a0965c954bfa796c888b8f441829ef5aae7f830859d7b411364cbfc3b43f64df2fa840f5afee5b66fcf76936a0c7cfc1d8971e8a4121dde0bb86e7440bd633d6a23d8a6b92cf17421146fe7d97942005b65e604683ca5b1633d24d37b9ba33fe11a35e9d5119fefdefe70cac725211b9a64f61921974a1b8b6c8cf686739d71872a164fce0ffff6c459ad7be6a11becf17c8806cef9dbeaf784849d6eae5c8208c6ce0081550634112e3efbfd0","3":"05e520b218f4c484a2c8fcdccdd05fcd5ad126382547f5330c317a4673009f6fa605f0241a02beb1231ce45fd0906ab2a00039024115938ae87ef619bc14dd91150c111c1d55a3580f60678509cb92e6af73cdac0bbc8606bf7682b9af5062cbfdf81da9fe758c9c1a3119805eafa8edeaccd0fbfb2b3b5e66c2019c3d372a9045f0827b7e417c071807aee41f2a35a33c2a8101990f320561bf31b4cb92d8e5445e6b98b206a0c0f7dc2fd7529a1d9451ef2cd485408a556d029b2a98626f8472ab018afb4f7a8067116aa61e33597a7a25dc2942812b3fb50136ba3e33517c494dbf4041b60d175112a227f2002e20b5ab822a6ea4b07d3e853d132d432c64","4":"ddd49496da4114a9c517af0d5f4c5619dbcbe35b85b6b0fc91c60095e605130dbef339107708a1046fb5c2c617efb60d756e434152b7da4c030a9d8d75fbdb98affc5b4bccd122e9b73a3c2996ebbee88fef9434000e78b04ee7f11af495e4da891c72fbf8e79d780f3d82bd20f033ebcd0fa722e7031f41cec97a770b97fc200b14708dfd387cbc6e9f0d81a6d8ab7b789d025f0f39ae4b1f83e9cbdee987890ac7a23c7fdd3d50c10dff483f7fb273a036802ba5d796f63bb7cefd685346fa610f971201d5186f513980843fdb0cccfec03c2f287a4178fa4e4b8d15bca32e235b6e3a1e30cadb5c1c2e2af703b6d0e19e7af9a72668a1c82749ea28aa1625","5":"e4add5a2db63be67add0c72d84a43ae8230df87fd18f150f38a3bca2151db55582f615419c0be7d82eb47158d004895030bf3b4a14edf35f3b7bb9a5090b5f4eb51ba753544467f216c680d93f488d603b008a595de28740cda4d4aee645679099125e4c75e7eb1ff4ad631035f10f0ea3d8837368ddac0ef499e3fa85420182afa1e870fd79ee618d175639e093aca8e8a8e53af68c299e320b5ba90cc227496ddcdf968d676427d8f5c6738f7ef71cbdda0da7afb7ca879225f9b1fdf0851d32ad28ce423f9889ca9f67b75dd4f41e182489da1e81a0425bc7ec2bfa2cada61cbf7a83f31560b6409f15b64cdc336261f970f254246b7beb507da6d662b65d","6":"1a75477cece9a5d92c325dd1aa367545ffdc31562fa6ce041412fcacb382962f61ff4a95db48fa191fbd6db0506b0924541e6b8483ace74d755d41d720e058683253a6989688712f0daf95d266ba42bbff35f7f972b80930852718f8f8a8f9e8722ec681dd7c7b33552df83dacdfb3425c41a7f1633a073ac6bbd83dfb5f92113d73eb99f7d1b1a56dc9a7af55d363b6bf336d3662dad5d87feb18ffd1d0085c14bfcef49738d22aa4213c4873b284c6adbd976a279166b032f8175ba07450522249b1246f3a2cc148a75ac84cf7104f450502ffaff531eb6091c09281c304557264fb6bfd3370f37d8a93e8497e64cec660254269c22a3fd78feafd7b20a3b0","7":"7575bcc37fc3aed9eee3a395868f015b479a66df3b3187e3242d0d8b9da2bf45f57f3828def86fb2306cc4ab49129e43bd12d5a47b238bc51e55b79f2bdc04754849b3740a85eb4f176722a5e439c2366bf6b6e97f5887759e9c15e716a40a83adf37b761424944c2f1e28d5282eda24d5103f566f4790eb580715f946587259157c895fbff859102b310bc7a21baa6152f2430455b2dd74c682f810ef11912494e231dc8b9536a7f5ceb0b3c614e876418275823689e17920102fa789d1101eb710043e04e2dd2beb83c2898d1d4b46baa3d355d621dab50b41d565d46e8e56b6f250c1fb8cf592d21312037451a1b84ded7f136e8a6f275ace16cf6f38fbe9","8":"cd9f22337a3d73f9cef04beb58b473ecb690767052a967ee17604b276af9a5b4ee29f42808ee09a2637e45957c36719722fb656b11820a5a2df9b546c6535d669bcf578540357509b83371b343d1cf6d1c223994f40a4994c2e7909773f10624d87d7e679979bdb0584ef5a08cedfa95300895c2059ef85c2fdda49ede0d4ef159290d656cbd2bccf1ad92b73cacfb2c22f09c9a49962a599401b8783b380ad76274766cca6beb145bc4bf807e22292f01695538094225aa3d7b2a2e582a02b41f36518c497685a3e8dbfc8a65b4e70f33a685fd43dd0fef3ddde4ed6050621a4a3f59666367e4ce55334706014f6034ac7c7afe4990ae324b7cbf4b4cd99952","9":"bb3d8321aa5246e00a5819e33bce32640916a3013b87fbc50175bd0c5c3a4658f73d958aa50a9ceb1b1ab4c57278e6c0c199d1744e6ea97f13adc74735d05d2e7b151cd2ea29115a6bbd13fa2caf768693e01b75f79ba1badf9181f975ecca5f8db896e5610604b55059e4ee73316a0bcf5a26a0ff8c4cc2093e2fb4c5dd1b68df9c56d56e9221b920857de8cdeb9fa8810055a2fff54b9b68870d79e05de7a7bb941e56bafc735a23147587b549d0c69c46b5882a155c40768819fb6c26d8bbb43343bad43dd42c79c7aa8bfd12cadf389e804e53b134ad1920494363c8bc791ed5209006db8191ba65444398a7a5575f300a3e01ba8eb084400ee1a8cd2289"}};
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const Q = new URLSearchParams(location.search);
+const CALME = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ── Empreintes : la page ne contient aucune réponse lisible ── */
+function sha(txt) {
+  const K = [], H = []; let n = 2; const f = x => ((x - Math.floor(x)) * 4294967296) | 0;
+  while (K.length < 64) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) { if (H.length < 8) H.push(f(Math.pow(n, .5))); K.push(f(Math.pow(n, 1 / 3))); } n++; }
+  const o = [...new TextEncoder().encode(txt)], l = o.length * 8; o.push(128); while (o.length % 64 !== 56) o.push(0); for (let i = 7; i >= 0; i--) o.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
+  const r = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let b = 0; b < o.length; b += 64) {
+    const w = []; for (let i = 0; i < 64; i++) w[i] = i < 16 ? (o[b + 4 * i] << 24) | (o[b + 4 * i + 1] << 16) | (o[b + 4 * i + 2] << 8) | o[b + 4 * i + 3] : (w[i - 16] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10))) | 0;
+    let [a, B, c, d, e, F, g, h] = H;
+    for (let i = 0; i < 64; i++) { const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & F) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & B) ^ (a & c) ^ (B & c))) | 0; h = g; g = F; F = e; e = (d + t1) | 0; d = c; c = B; B = a; a = (t1 + t2) | 0; }
+    [a, B, c, d, e, F, g, h].forEach((x, i) => { H[i] = (H[i] + x) | 0; });
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+}
+const juste = (id, rep) => (CLES.h[sha(CLES.sel + ":" + id).slice(0, 12)] || []).includes(sha(CLES.sel + ":" + id + ":" + rep).slice(0, 14));
+const cache = {};
+function dossier(n) {
+  if (cache[n]) return cache[n]; const h = CLES.d[n], o = []; let f = "";
+  for (let i = 0; i < h.length / 2; i++) { if (i % 32 === 0) f = sha(CLES.sel + "|" + n + "|" + i / 32); o.push(parseInt(h.substr(2 * i, 2), 16) ^ parseInt(f.substr(2 * (i % 32), 2), 16)); }
+  return cache[n] = JSON.parse(new TextDecoder().decode(new Uint8Array(o)));
+}
+
+/* ── Vocabulaire ── */
+const FORME = { A: "●", B: "■", C: "▲", D: "◆", E: "⬢", F: "✚", G: "★", K: "⬟" };
+const f = k => FORME[k] ? ' <i class="f f-' + k + '"></i>' : "";
+const NOM = { P: "les piles P", R: "le cordon", I: "l'interrupteur I", M: "le moteur M", A: "le pignon A", B: "la roue B", C: "l'accouplement C", D: "la vis D" };
+const nom = k => NOM[k] + (FORME[k] ? " " + FORME[k] : "");
+const nomH = k => NOM[k] + f(k), court = k => nomH(k).replace(/^(les |le |la |l')/, "");
+const maj = s => s.charAt(0).toUpperCase() + s.slice(1);
+const FICHE = {
+  A: "Pignon A. Bleu : il fait partie de la transmission. Imprimé en 3D.", B: "Roue B. Bleue : elle fait partie de la transmission. Imprimée en 3D.", C: "Accouplement C. Bleu : il fait partie de la transmission. Imprimé en 3D.",
+  D: "Vis D. Rouge. Imprimée en 3D. Elle est cachée dans le tube.", E: "Bec E. Noir : il fait partie de la structure. Tenu par 2 vis.", F: "Capot F. Transparent : on voit les engrenages sans pouvoir les toucher. Tenu par 2 vis.",
+  G: "Trappe G. En tilleul, découpée au laser. Elle coulisse.", K: "Manivelle K. Jaune : c'est là que l'on pose la main.", P: "Piles P. Deux piles rechargeables AA.", I: "Interrupteur I. Boîtier jaune : c'est là que l'on pose la main.", M: "Moteur M. Le moteur et ses petits engrenages sont dans le même boîtier."
+};
+const FONC = ["laisse passer ou coupe le courant", "pousse les perles vers le bec", "fournit l'énergie électrique", "relie la roue à la vis pour qu'elles tournent ensemble", "transforme l'énergie électrique en rotation", "laisse tomber plus ou moins de perles dans le tube", "transmettent la rotation en la ralentissant"];
+const COMPO = [["P", "Piles P"], ["I", "Interrupteur I"], ["M", "Moteur M"], ["AB", "Pignon A" + f("A") + " et roue B" + f("B")], ["C", "Accouplement C" + f("C")], ["D", "Vis D" + f("D")], ["G", "Trappe G" + f("G")]];
+const INDICE = {
+  dentsA: "Choisis une dent de départ, puis compte une par une. Le mode Dessin montre toutes les dents de face.", dentsB: "Choisis une dent de départ, puis compte une par une. Le mode Dessin montre toutes les dents de face.", tours: "Compare les deux nombres de dents.", vitesse: "Regarde tourner A et B : laquelle fait le moins de tours ?", relie: "Affiche la vue éclatée : que trouve-t-on de chaque côté de C ?",
+  "fonc:P": "Sans elles, que manque-t-il au système ?", "fonc:I": "Que fais-tu avec ton doigt pour arrêter le système ?", "fonc:M": "Il reçoit du courant. Que donne-t-il en sortie ?", "fonc:AB": "Laquelle des deux fait le moins de tours ?", "fonc:C": "Que trouve-t-on de chaque côté de cette pièce ?", "fonc:D": "Suis une perle : quelle pièce la touche quand elle avance ?", "fonc:G": "Que change-t-on quand on la fait coulisser ?",
+  "ch:1": "D'où part l'énergie ?", "ch:2": "Quelle pièce décide si le courant passe ?", "ch:3": "Quelle pièce reçoit du courant et se met à tourner ?", "ch:4": "Quelles pièces portent le mouvement jusqu'à la vis ?", "fl:1": "Qu'est-ce qui circule dans les fils ?", "fl:2": "Qu'est-ce qui circule dans les fils ?", "fl:3": "Que voit-on à la sortie du moteur ?", "fl:4": "Que reçoit la vis D ?",
+  rien: "Si un seul bloc s'arrête au début de la chaîne, que devient la suite ?", avance: "Les blocs d'avant font leur travail. Lequel vient après le moteur ?"
+};
+const LIGNES = [["A", "Pignon A" + f("A")], ["B", "Roue B" + f("B")], ["D", "Vis D" + f("D") + " (axe rouge)"], ["Q", "Perles"]];
+const VOIT = { t: "tourne bien", s: "s'arrête et repart", n: "ne tourne pas" }, PERL = { b: "sortent bien", p: "sortent très peu", n: "ne sortent pas" };
+const METH = { v1: "mesurer la tension entre B1 et B4, système allumé", v2: "mesurer la tension entre B2 et B4, système allumé", v3: "mesurer la tension entre B3 et B4, système allumé", son: "débrancher la pièce et voir si elle laisse passer le courant", cmp: "comparer la pièce à celle de la boîte" };
+const ATT = { volt: "environ " + CLES.t.toFixed(1).replace(".", ",") + " V", zero: "0 V", sonne: "le multimètre sonne", muet: "le multimètre ne sonne pas", dents: "toutes ses dents", hexa: "un trou à 6 côtés bien nets", spire: "une spire sans coupure", pareil: "aucune différence" };
+const ELEC = ["P", "R", "I", "M"], MECA = ["A", "B", "C", "D"];
+const ETAPES = ["decouvrir", "constater", "diagnostiquer", "reparer", "valider"];
+
+/* ── Mémoire de l'onglet ── */
+const CLE = "p14-reparer-v1"; let S;
+const neuf = () => ({ poste: "moteur", aide: "autonome", qui: "seul", n: null, faits: [], e: "accueil", explore: {}, quiz: {}, d: null });
+const dneuf = () => ({ trappe: false, essais: 0, constat: {}, constatOk: false, symptome: "", suspects: [], suspOk: false, essaisSusp: 0, tests: [], num: 0, conclu: null, preuve: null, arbre: {}, m: { pile: 1, tube: 0, E: 1, D: 1, F: 1, C: 1, B: 1, A: 1, R: 1, I: 1 }, change: [], journal: [], refus: {}, essai2: false, valide: false, rapport: {} });
+try { S = Object.assign(neuf(), JSON.parse(sessionStorage.getItem(CLE) || "{}")); } catch (e) { S = neuf(); }
+const garder = () => { try { sessionStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} };
+const D = () => S.d, sec = () => dossier(S.n);
+const dire = (el, txt, ton) => { el = typeof el === "string" ? $(el) : el; el.className = "retour" + (txt ? " " + (ton || "info") : ""); el.innerHTML = txt ? '<b class="ic" aria-hidden="true">' + ({ ok: "✔", non: "!", info: "i" }[ton || "info"]) + "</b><span>" + txt + "</span>" : ""; };
+const opts = (L, vide) => (vide !== null ? '<option value="">' + (vide || "Choisir...") + "</option>" : "") + L.map(([v, t]) => '<option value="' + v + '">' + t + "</option>").join("");
+/* Un bloc redessiné rend le focus à l'élément qui l'avait */
+function redessiner(el, html) { const a = document.activeElement, k = el.contains(a) ? a.getAttribute("data-k") : null; el.innerHTML = html; if (k) { const x = $('[data-k="' + k + '"]', el); if (x) x.focus(); else { el.tabIndex = -1; el.focus({ preventScroll: true }); } } }
+
+/* ── Établi : 3D ou dessin, même commande ── */
+let pret = null, v3 = null, v2 = null, V = null, genre = null, capotCache = false, tubeVu = false, occupe = false, loupe = null;
+const boite3 = $("#c3d"), boite2 = $("#c2d");
+function webgl() { if (Q.has("no3d")) return false; try { const c = document.createElement("canvas"); return !!(window.WebGL2RenderingContext && c.getContext("webgl2")); } catch (e) { return false; } }
+function charger(src) { return new Promise((ok, ko) => { const s = document.createElement("script"), t = setTimeout(() => ko(new Error("trop long")), 25000); s.src = src; s.onload = () => { clearTimeout(t); ok(); }; s.onerror = () => { clearTimeout(t); ko(new Error("absent")); }; document.head.appendChild(s); }); }
+let essai3 = null;
+function ouvrir3d() {
+  return essai3 = essai3 || (async () => {
+    if (!webgl()) throw new Error("webgl"); if (!window.Vue3D) await charger("js/vue3d.js");
+    boite3.hidden = false; v3 = await Vue3D.creer(boite3, { calme: CALME, etiquettes: reperer, perdu: () => { v3 = null; secours(); } });
+    v3.toile.addEventListener("pointerup", () => explorer("tourner")); v3.toile.addEventListener("keydown", e => { if (/^Arrow/.test(e.key)) explorer("tourner"); });
+  })();
+}
+function secours() { $("#alerte3d").hidden = false; $("#b-3d").disabled = true; genre = null; choisirVue("dessin"); }
+async function choisirVue(g) {
+  if (g === "3d") { $("#attente").hidden = !!v3; try { await ouvrir3d(); } catch (e) { $("#attente").hidden = true; secours(); return; } }
+  else if (!v2) { boite2.hidden = false; v2 = Dessin(boite2, { calme: CALME }); }
+  $("#attente").hidden = true; if (V && V.stop) V.stop();
+  if (imageVue) image(false);
+  genre = g; V = g === "3d" ? v3 : v2; document.body.dataset.vue = g; boite3.hidden = g !== "3d"; boite2.hidden = g === "3d";
+  $("#b-3d").setAttribute("aria-pressed", g === "3d"); $("#b-dessin").setAttribute("aria-pressed", g !== "3d"); $("#vues").hidden = $("#tours").hidden = $("#l-eclate").hidden = $("#b-capot").hidden = g !== "3d";
+  if (g === "3d") v3.taille(); synchro(true); reperes();
+}
+const dehors = () => { const m = D().m, L = ["E", "D", "F", "C", "B", "A", "R", "I"].filter(k => !m[k]); if (!m.pile) L.push("P"); return L; };
+function synchro(sansAnim) {
+  if (!V) return; const e = S.e, d = D(), alt = {}, x = d && S.n && e !== "decouvrir" ? sec().x : "";
+  if (MECA.includes(x) && !((e === "reparer" || e === "valider") && d.change.includes(x))) alt[x] = true;
+  V.variante(S.poste); V.pieces(alt); V.trappe(!!(d && d.trappe) || occupe === "sain"); V.capot(!capotCache); V.voirTube(tubeVu && e === "decouvrir"); V.vider(!!(d && d.m.tube && (e === "reparer" || e === "valider")));
+  V.sorties(e === "reparer" || e === "valider" ? dehors() : [], sansAnim);
+  V.deux(e === "constater" || e === "valider"); $("#scene").classList.toggle("deux-vues", genre === "3d" && (e === "constater" || e === "valider"));
+  if (loupe) V.comparer(loupe, alt[loupe]); else V.comparer(null);
+  if (genre !== "3d") placerReperes(v2.points(S.poste));
+}
+/* Repères cliquables posés sur la vue */
+function reperes() {
+  const L = S.poste === "moteur" ? ["A", "B", "C", "D", "E", "F", "G", "P", "I", "M"] : ["A", "B", "C", "D", "E", "F", "G", "K"];
+  dernier = ""; $("#reperes").innerHTML = '<svg id="traits" aria-hidden="true"></svg>' + L.map(k => '<button type="button" data-r="' + k + '" aria-label="Repère ' + k + '">' + k + f(k) + "</button>").join("");
+  if (genre !== "3d" && v2) placerReperes(v2.points(S.poste)); else if (v3) v3.bouger(0, 0);
+}
+let dernier = "";
+/* Étiquettes rangées en haut et en bas, reliées par un trait : elles ne cachent jamais une pièce */
+function placerReperes(P) {
+  if (!$("#traits")) return;
+  const sc = $("#scene"), l = sc.clientWidth, h = sc.clientHeight, cache = !!loupe || imageVue || circuitOuvert(), petit = l < 480, W = petit ? 38 : 52, haut = petit ? 16 : 19;
+  const B = $$("#reperes button"), V0 = cache ? [] : B.filter(b => P[b.dataset.r]).map(b => ({ b, k: b.dataset.r, x: P[b.dataset.r][0], y: P[b.dataset.r][1] })), sig = l + "|" + h + "|" + V0.map(v => v.k + Math.round(v.x) + "," + Math.round(v.y)).join() + B.map(b => +b.classList.contains("choisi")).join("");
+  if (sig === dernier) return; dernier = sig; B.forEach(b => { b.hidden = !V0.some(v => v.b === b); });
+  V0.sort((a, b) => a.y - b.y); const n = Math.min(Math.ceil(V0.length / 2), Math.floor(l / W)); let traits = "";
+  [V0.slice(0, n), V0.slice(n)].forEach((R, bas) => {
+    R.sort((a, b) => a.x - b.x); let p = -1e9; for (const v of R) p = v.px = Math.max(v.x, p + W, W / 2 + 2); p = 1e9; for (const v of [...R].reverse()) p = v.px = Math.min(v.px, p - W, l - W / 2 - 2);
+    for (const v of R) { const y = bas ? h - haut : haut; v.b.style.left = v.px + "px"; v.b.style.top = y + "px"; traits += '<path' + (v.b.classList.contains("choisi") ? ' class="choisi"' : "") + ' d="M' + v.px.toFixed(1) + "," + (bas ? y - 14 : y + 14) + " L" + v.x.toFixed(1) + "," + v.y.toFixed(1) + '"/><circle cx="' + v.x.toFixed(1) + '" cy="' + v.y.toFixed(1) + '" r="4"/>'; }
+  });
+  $("#traits").innerHTML = traits;
+}
+function reperer(P) { if (genre === "3d") placerReperes(P); }
+const circuitOuvert = () => !$("#ccircuit").hidden;
+$("#reperes").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) { vus.add(b.dataset.r); if (vus.size > 3) explorer("repere"); $("#fiche").textContent = FICHE[b.dataset.r]; $$("#reperes button").forEach(x => x.classList.toggle("choisi", x === b)); if (genre !== "3d") placerReperes(v2.points(S.poste)); else { dernier = ""; v3.bouger(0, 0); } } });
+$("#b-3d").onclick = () => choisirVue("3d"); $("#b-dessin").onclick = () => choisirVue("dessin");
+$("#vues").onclick = e => { const b = e.target.closest("[data-vue]"); if (b && V) { V.vue(b.dataset.vue); explorer("tourner"); } };
+$("#tours").onclick = e => { const b = e.target.closest("[data-t]"); if (!b || !V) return; const t = b.dataset.t; if (t === "p") V.zoomer(1.2); else if (t === "m") V.zoomer(1 / 1.2); else { V.bouger(t === "g" ? -.35 : .35, 0); explorer("tourner"); } };
+$("#eclate").oninput = e => { if (V) V.eclater(e.target.value / 100); if (+e.target.value >= 60) explorer("eclater"); };
+$("#b-capot").onclick = () => { capotCache = !capotCache; $("#b-capot").setAttribute("aria-pressed", capotCache); $("#b-capot").innerHTML = (capotCache ? "Montrer" : "Cacher") + " le capot F" + f("F"); if (V) V.capot(!capotCache); if (capotCache) explorer("capot"); };
+$("#b-tube").onclick = () => { tubeVu = !tubeVu; $("#b-tube").setAttribute("aria-pressed", tubeVu); $("#b-tube").textContent = tubeVu ? "Refermer le tube" : "Voir dans le tube"; if (V) V.voirTube(tubeVu); if (tubeVu) explorer("tube"); };
+/* Vue éclatée en image, pour le mode Dessin */
+let imageVue = false; const vus = new Set();
+function image(v) {
+  imageVue = v; const i = $("#cimage"); if (v) { i.src = "img/eclatee-" + S.poste + ".jpg"; i.alt = "Vue éclatée : les pièces sont écartées les unes des autres."; explorer("eclater"); }
+  i.hidden = !v; $("#b-image").setAttribute("aria-pressed", v); $("#b-image").textContent = v ? "Revenir au dessin" : "Voir la vue éclatée"; dernier = ""; if (v2 && genre !== "3d") placerReperes(v2.points(S.poste));
+}
+$("#b-image").onclick = () => image(!imageVue);
+function explorer(x) { if (S.e !== "decouvrir" || S.explore[x]) return; S.explore[x] = 1; garder(); coches(); }
+const exploreFini = () => $$("#explore li").filter(l => !l.classList.contains(document.body.dataset.vue === "dessin" ? "v3" : "v2")).every(l => S.explore[l.dataset.x]);
+const coches = () => $$("#explore li").forEach(l => { const o = !!S.explore[l.dataset.x]; l.classList.toggle("fait", o); l.setAttribute("aria-label", l.textContent.trim() + (o ? " Fait." : " À faire.")); });
+
+/* Un essai : 10 secondes ou 10 tours */
+const SAIN = { A: "t", B: "t", C: "t", D: "t", q: "b", debit: 40 };
+function comportement(origine) { const s = sec(); return !origine && D().change.includes(s.x) ? SAIN : { A: s.m[0], B: s.m[1], C: s.m[2], D: s.m[3], q: s.q, debit: s.debit, trou: s.trou }; }
+async function essai(c, ferme, quoi) {
+  if (!V && pret) await pret; if (!V || occupe) return false; occupe = quoi || "essai"; if (imageVue) image(false); $("#eclate").value = 0; V.eclater(0); fermerLoupe(); fermerCircuit(); synchro();
+  $$("[data-marche]").forEach(b => { b.setAttribute("aria-disabled", "true"); });
+  const fini = await V.marche({ ...c, ferme, duree: 10 }); occupe = false; $$("[data-marche]").forEach(b => { b.removeAttribute("aria-disabled"); }); return fini !== false;
+}
+["#b-sain", "#b-essai", "#b-essai2", "#b-compare"].forEach(s => $(s).setAttribute("data-marche", ""));
+const phrase = (c, ferme) => { const T = { t: "tourne sans s'arrêter", s: "avance, s'arrête, puis repart", n: "ne tourne pas" }; return "Le pignon A " + T[c.A] + ". La roue B " + T[c.B] + ". L'accouplement C " + T[c.C] + ". L'axe rouge de la vis D " + T[c.D] + ". " + (ferme ? "La trappe est fermée : aucune perle ne peut descendre." : { b: "Les perles tombent régulièrement dans le bac.", p: "Quelques perles seulement tombent dans le bac.", n: "Aucune perle ne tombe dans le bac." }[c.q]); };
+$("#b-sain").onclick = async () => { if (await essai(SAIN, false, "sain")) explorer("marche"); synchro(); };
+
+/* ── Étape 1 : questions vérifiées par empreinte ── */
+$("#fonctions").innerHTML = COMPO.map(([k, t]) => '<div class="q ligne" data-q="fonc:' + k + '"><label for="fo-' + k + '">' + t + '</label><select id="fo-' + k + '">' + opts(FONC.map((x, i) => [i + 1, x])) + "</select></div>").join("");
+$("#chaine").innerHTML = ["Alimenter", "Distribuer", "Convertir", "Transmettre"].map((b, i) => '<div class="bloc"><b>' + b + '</b><div class="q" data-q="ch:' + (i + 1) + '"><select aria-label="' + b + ' : quel composant ?">' + opts([["a", "interrupteur"], ["b", "moteur"], ["c", "pignon, roue et accouplement"], ["d", "piles"]], "Composant...") + '</select></div></div><div class="fleche"><span aria-hidden="true">▼</span><div class="q" data-q="fl:' + (i + 1) + '"><select aria-label="Énergie qui sort du bloc ' + b + '">' + opts([["e", "énergie électrique"], ["m", "énergie mécanique"]], "Énergie...") + "</select></div></div>").join("") + '<div class="bloc fin"><b>Action</b><span>La vis D' + f("D") + " pousse les perles.</span></div>";
+function lire(q) { const t = $("select,input[inputmode]", q); if (t) return t.tagName === "SELECT" ? t.value : t.value.trim() === "" ? "" : String(parseFloat(t.value.replace(",", "."))); return $$("input:checked", q).map(i => i.value).sort().join(""); }
+for (const z of $$("[data-quiz]")) {
+  $(".verif", z).onclick = () => {
+    let bons = 0, vides = 0; const L = $$(".q", z);
+    for (const q of L) {
+      const v = lire(q), id = q.dataset.q; let r = $(".rep", q); if (!r) { r = document.createElement("p"); r.className = "rep"; q.appendChild(r); }
+      q.classList.remove("ok", "non"); if (v === "") { vides++; r.textContent = ""; continue; }
+      const o = juste(id, v); bons += o; q.classList.add(o ? "ok" : "non"); r.textContent = o ? "✔ Juste." : "À revoir. " + (INDICE[id] || "");
+    }
+    dire($(".retour", z), bons === L.length ? "Tout est juste." : bons + " sur " + L.length + (vides ? ". Il reste " + vides + " réponse" + (vides > 1 ? "s" : "") + " à donner." : ". Lis les indices, puis corrige."), bons === L.length ? "ok" : "info");
+  };
+  z.addEventListener("change", e => { const q = e.target.closest(".q"); if (!q) return; q.classList.remove("ok", "non"); const r = $(".rep", q); if (r) r.textContent = ""; S.quiz[q.dataset.q] = $$("input[type=radio],input[type=checkbox]", q).length ? $$("input:checked", q).map(i => i.value) : $("select,input", q).value; garder(); });
+}
+function remplirQuiz() { for (const q of $$("[data-quiz] .q")) { const v = S.quiz[q.dataset.q]; if (v === undefined) continue; if (Array.isArray(v)) $$("input", q).forEach(i => { i.checked = v.includes(i.value); }); else $("select,input", q).value = v; } }
+$("#tourne-loupe").onclick = e => { const b = e.target.closest("[data-tour]"); if (b && V) V.tourPiece(b.dataset.tour); };
+$$("[data-loupe]").forEach(b => { b.onclick = () => ouvrirLoupe(b.dataset.loupe || null); });
+
+/* Loupe : deux pièces côte à côte */
+function ouvrirLoupe(k) { loupe = k; if (imageVue) image(false); fermerCircuit(); synchro(); $("#scene").classList.toggle("loupe", !!k); $("#scene").dataset.piece = k || ""; if (genre !== "3d" && v2) placerReperes(v2.points(S.poste)); etiquettesLoupe(); }
+const fermerLoupe = () => { if (loupe) ouvrirLoupe(null); };
+function etiquettesLoupe() { $("#tourne-loupe").hidden = !loupe; $$("#scene .etl").forEach(x => x.remove()); if (!loupe) return; const a = S.e === "decouvrir" ? ["Une pièce", "La même, vue pareil"] : ["Pièce du système", "Pièce de la boîte"]; a.forEach((t, i) => { const p = document.createElement("p"); p.className = "etl n" + i + (loupe === "D" ? " long" : ""); p.textContent = t; $("#scene").appendChild(p); }); }
+
+/* ── Étape 2 : constater ── */
+$("#constat").innerHTML = LIGNES.map(([k, t]) => '<fieldset class="q rang" data-c="' + k + '"><legend>' + t + "</legend>" + Object.entries(k === "Q" ? PERL : VOIT).map(([v, x]) => '<label><input type="radio" name="c-' + k + '" value="' + v + '"> ' + x + "</label>").join("") + '<p class="rep"></p></fieldset>').join("");
+$("#constat").addEventListener("change", e => { const q = e.target.closest("[data-c]"); D().constat[q.dataset.c] = e.target.value; D().constatOk = false; q.classList.remove("ok", "non"); $(".rep", q).textContent = ""; garder(); bon(); nav(); });
+function trappe(bt) {
+  const d = D(); if (!d.trappe && !d.m.D) { return "Les perles tomberaient partout : la vis D n'est pas en place."; }
+  d.trappe = !d.trappe; if (d.trappe) d.m.tube = 0; garder(); trappes(); if (V) { V.trappe(d.trappe); V.vider(!!d.m.tube); } return "";
+}
+function trappes() { for (const b of ["#b-trappe", "#b-trappe2"]) { $(b).innerHTML = (D().trappe ? "Fermer" : "Ouvrir") + " la trappe G" + f("G"); $(b).setAttribute("aria-pressed", !!D().trappe); } }
+$("#b-trappe").onclick = () => trappe(); $("#b-trappe2").onclick = () => dire("#r-essai2", trappe(), "non");
+$("#b-essai").onclick = async () => {
+  const d = D(), ferme = !d.trappe; dire("#r-essai", ferme ? "La trappe est fermée : aucune perle ne peut descendre. Ouvre-la pour un essai complet." : "Regarde A, B, l'axe rouge de D, puis le bac.", ferme ? "non" : "info");
+  if (await essai(comportement(true), ferme)) { if (!ferme) { d.essais++; garder(); dire("#r-essai", "Essai terminé. Ferme la trappe. Tu peux refaire l'essai autant de fois que tu veux.", "info"); } }
+};
+$("#b-compare").onclick = async () => { dire("#r-essai", "Voici un distributeur en bon état. Compare avec le tien.", "info"); await essai(SAIN, false, "sain"); synchro(); dire("#r-essai", "C'était le distributeur en bon état. Refais l'essai avec le tien.", "info"); };
+const decrire = (z, c, ferme) => { $(z).hidden = false; $(z).textContent = phrase(c, ferme); };
+$("#b-decrire").onclick = () => decrire("#description", comportement(true), !D().trappe);
+$("#b-constat").onclick = () => {
+  const d = D(), c = comportement(true), v = { A: c.A, B: c.B, D: c.D, Q: c.q }; let bons = 0, vides = 0;
+  if (!d.essais) return dire("#r-constat", "Fais d'abord un essai avec la trappe ouverte.", "non");
+  for (const q of $$("#constat [data-c]")) { const k = q.dataset.c, r = d.constat[k]; q.classList.remove("ok", "non"); if (!r) { vides++; $(".rep", q).textContent = ""; continue; } const o = r === v[k]; bons += o; q.classList.add(o ? "ok" : "non"); $(".rep", q).textContent = o ? "✔ C'est bien ce que l'on voit." : k === "Q" ? "Regarde encore le bac. Compare avec un système en bon état." : "Regarde encore cette pièce de près, pendant tout l'essai."; }
+  d.constatOk = bons === 4; garder(); bon(); nav(); dire("#r-constat", vides ? "Il reste " + vides + " ligne" + (vides > 1 ? "s" : "") + " à cocher." : bons === 4 ? "Ton constat est juste." : bons + " sur 4. Refais l'essai et regarde les lignes à revoir.", bons === 4 ? "ok" : "info");
+};
+$("#symptome").oninput = e => { D().symptome = e.target.value; garder(); bon(); };
+$("#b-vers3").onclick = () => { const d = D(); if (!d.constatOk) return dire("#r-vers3", "Fais vérifier ton constat d'abord.", "non"); if (d.trappe) return dire("#r-vers3", "Ferme la trappe G avant de continuer : le tube se remplirait.", "non"); if (d.symptome.trim().length < 8) return dire("#r-vers3", "Écris le symptôme en une phrase.", "non"); dire("#r-vers3", ""); aller("diagnostiquer"); };
+
+/* ── Étape 3 : diagnostiquer ── */
+const pieces = () => S.poste === "moteur" ? [...ELEC, ...MECA] : MECA;
+const ARBRE = [["B", "La roue B" + f("B") + " tourne-t-elle sans s'arrêter ?", "Contrôle le pignon A" + f("A") + " et la roue B" + f("B") + "."], ["D", "La vis D" + f("D") + " tourne-t-elle ?", "Contrôle l'accouplement C" + f("C") + "."], ["Q", "Les perles sortent-elles bien ?", "Contrôle la vis D" + f("D") + "."]];
+function arbre() {
+  const a = D().arbre; let h = "", suite = true;
+  ARBRE.forEach(([k, q, r], i) => { if (!suite) return; const v = a[k], vrai = D().constat[k] === (k === "Q" ? "b" : "t") ? "o" : "n"; h += '<li><p>' + q + '</p><span class="ouinon"><button type="button" data-k="ar' + i + 'o" data-ar="' + k + 'o" aria-pressed="' + (v === "o") + '">Oui</button><button type="button" data-k="ar' + i + 'n" data-ar="' + k + 'n" aria-pressed="' + (v === "n") + '">Non</button></span>' + (v && v !== vrai ? '<p class="non">Ton constat de l\'étape 2 dit autre chose. Relis-le.</p>' : v === "n" ? '<p class="res">' + r + "</p>" : "") + "</li>"; suite = v === "o" && vrai === "o"; });
+  if (suite) h += "<li><p>Tout va bien ? Reviens à l'étape 2 et refais l'essai.</p></li>"; redessiner($("#arbre"), h);
+}
+$("#arbre").onclick = e => { const b = e.target.closest("[data-ar]"); if (b) { D().arbre[b.dataset.ar[0]] = b.dataset.ar[1]; garder(); arbre(); } };
+$("#suspects").addEventListener("change", () => { const d = D(); d.suspects = $$("#suspects input:checked").map(i => i.value); d.suspOk = false; garder(); bon(); dire("#r-suspects", ""); });
+$("#b-suspects").onclick = () => {
+  const d = D(), L = d.suspects; if (!L.length) return dire("#r-suspects", "Coche au moins une pièce.", "non");
+  const s = sec().s; d.essaisSusp++;
+  const trop = L.filter(k => !s.tous.includes(k)), manque = s.min.filter(k => !L.includes(k)); d.suspOk = !trop.length && !manque.length; garder();
+  if (d.suspOk) return dire("#r-suspects", L.length > 1 ? "Ces pièces sont toutes possibles. Teste-les une par une." : "C'est cohérent avec ton constat. Il faut maintenant le prouver.", "ok");
+  dire("#r-suspects", trop.length ? "Relis ton constat : au moins une pièce cochée a bien fait son travail pendant l'essai." : "Il manque au moins un suspect. Suis le chemin de l'énergie, du début jusqu'à ce qui ne marche plus.", "non");
+};
+const famille = k => ELEC.includes(k) ? "elec" : "meca";
+function choixTest() {
+  const p = $("#n-piece").value, g = S.aide; let M = Object.keys(METH);
+  if (S.poste === "manivelle") M = ["cmp"]; else if (p && g === "guide") M = famille(p) === "elec" ? M : ["cmp"]; else if (p && g === "accompagne") M = M.filter(m => juste("proto:" + p, m));
+  const m = $("#n-methode").value; $("#n-methode").innerHTML = opts(M.map(k => [k, METH[k]])); if (M.includes(m)) $("#n-methode").value = m;
+  let A = Object.keys(ATT); if (S.poste === "manivelle") A = ["dents", "hexa", "spire", "pareil"]; else if (g !== "autonome" && p) A = famille(p) === "elec" ? ["volt", "zero", "sonne", "muet", "pareil"] : ["dents", "hexa", "spire", "pareil"];
+  const a = $("#n-attendu").value; $("#n-attendu").innerHTML = opts(A.map(k => [k, ATT[k]])); if (A.includes(a)) $("#n-attendu").value = a;
+}
+$("#n-piece").onchange = () => { choixTest(); dire("#r-ajouter", ""); }; $("#n-methode").onchange = $("#n-attendu").onchange = () => dire("#r-ajouter", "");
+$("#b-ajouter").onclick = () => {
+  const d = D(), p = $("#n-piece").value, m = $("#n-methode").value, a = $("#n-attendu").value;
+  if (!p || !m || !a) return dire("#r-ajouter", "Complète les trois cases avant de tester.", "non");
+  if (!juste("proto:" + p, m)) return dire("#r-ajouter", famille(p) === "meca" ? "Le courant ne passe pas dans cette pièce. Trouve une autre façon de la tester." : m === "son" ? "Ce test ne convient pas à cette pièce. Relis la fiche mémo." : "Cette mesure ne teste pas cette pièce. Suis le chemin du courant : quelle borne vient juste après elle ?", "non");
+  if (!juste("att:" + (m === "cmp" ? p : m[0] === "v" ? "v" : m), a)) return dire("#r-ajouter", "Imagine que la pièce est bonne : que dois-tu trouver ? Écris ce résultat-là.", "non");
+  if (d.tests.some(t => t.p === p && t.m === m)) return dire("#r-ajouter", "Ce test est déjà dans ton protocole.", "non");
+  d.tests.push({ i: ++d.num, p, m, a, r: null, v: null }); garder(); tests(); bon(); $("#n-piece").value = $("#n-methode").value = $("#n-attendu").value = ""; choixTest(); dire("#r-ajouter", "Test ajouté. Tu peux le faire.", "ok");
+};
+function tests() {
+  const d = D(); redessiner($("#tests"), d.tests.map((t, i) => '<li class="test"><p><b>Test ' + (i + 1) + "</b>" + (t.ex ? " (exemple donné)" : "") + ". Je teste " + nomH(t.p) + "." + "</p><p>Comment ? " + maj(METH[t.m]) + ".</p><p>Résultat attendu : " + ATT[t.a] + ".</p>" +
+    (t.r ? "<p>J'ai trouvé : <strong>" + t.r + '</strong>.</p><div class="juge"><span>Pièce bonne ?</span>' + [["oui", "Oui"], ["non", "Non"], ["nsp", "On ne sait pas encore"]].map(([v, x]) => '<button type="button" data-k="j' + t.i + v + '" data-j="' + t.i + '" data-v="' + v + '" aria-pressed="' + (t.v === v) + '">' + x + "</button>").join("") + "</div>" + (t.mot ? '<p class="retour ' + (t.ok ? "ok" : "non") + '" role="status"><b class="ic" aria-hidden="true">' + (t.ok ? "✔" : "!") + "</b><span>" + t.mot + "</span></p>" : "") : "") +
+    '<div class="actions gauche"><button type="button" class="' + (t.r ? "petit" : "go") + '" data-k="f' + t.i + '" data-faire="' + t.i + '">' + (t.r ? "Refaire ce test" : "Faire ce test") + '</button><button type="button" class="petit" data-k="s' + t.i + '" data-suppr="' + t.i + '" aria-label="Supprimer le test ' + (i + 1) + '">Supprimer</button></div></li>').join("") || "<li class=\"vide\">Aucun test pour l'instant.</li>");
+  $("#c-preuve").innerHTML = opts(d.tests.map((t, i) => [t.i, "Test " + (i + 1) + " : " + nom(t.p) + (t.r ? ", " + t.r : ", pas encore fait")]));
+}
+const parI = i => D().tests.find(t => t.i === +i);
+$("#tests").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const d = D();
+  if (b.dataset.suppr) { d.tests = d.tests.filter(t => t.i !== +b.dataset.suppr); if (actif && actif.i === +b.dataset.suppr) fermerTest(); garder(); tests(); bon(); }
+  if (b.dataset.faire) ouvrirTest(parI(b.dataset.faire));
+  if (b.dataset.j) juger(parI(b.dataset.j), b.dataset.v);
+};
+/* Ce que l'on peut conclure d'un test, d'après les seuls résultats notés */
+function conclusion(t) {
+  if (t.m === "son") return t.val ? "oui" : "non";
+  if (t.m === "cmp") return famille(t.p) === "elec" ? "nsp" : t.val ? "oui" : "non";
+  const k = +t.m[1], V0 = b => D().tests.some(x => x.m === "v" + b && x.r && x.val);
+  if (t.p === "M") return "nsp"; if (t.val) return "oui"; return k === 1 || V0(k - 1) ? "non" : "nsp";
+}
+function juger(t, v) {
+  const c = conclusion(t); t.v = v; t.ok = v === c;
+  t.mot = t.ok ? { oui: "D'accord : cette pièce fait son travail.", non: "D'accord : ce test montre un défaut.", nsp: "Bien vu : ce test ne suffit pas pour conclure." }[v]
+    : t.m === "cmp" ? (famille(t.p) === "elec" ? "Un défaut électrique peut être caché. Voir la même chose ne prouve rien : il faut mesurer." : { A: "Compare encore : compte les dents une par une.", B: "Compare encore : compte les dents une par une.", C: "Compare encore : regarde la forme du trou, de face.", D: "Compare encore : suis la spire d'un bout à l'autre." }[t.p])
+    : t.m === "son" ? "Relis la fiche mémo : que veut dire le son ?"
+    : c === "nsp" ? (t.p === "M" ? "Le moteur reçoit-il de l'énergie ? Sans énergie, même un bon moteur ne tourne pas." : "Attention : l'énergie arrive-t-elle avant cette pièce ? Teste d'abord la borne d'avant.")
+    : c === "non" ? "Compare ton résultat avec le résultat attendu, et avec celui de la borne d'avant." : "Compare ton résultat avec le résultat attendu.";
+  garder(); tests(); bon();
+}
+$("#b-conclure").onclick = () => {
+  const d = D(), p = $("#c-piece").value, t = parI($("#c-preuve").value); if (!p || !t) return dire("#r-conclure", "Choisis la pièce et le test qui le prouve.", "non");
+  if (!t.r) return dire("#r-conclure", "Ce test n'est pas encore fait.", "non");
+  if (t.p !== p) return dire("#r-conclure", "Cette preuve parle d'une autre pièce : " + nomH(t.p) + ".", "non");
+  if (conclusion(t) === "oui") return dire("#r-conclure", "Ce test montre le contraire : la pièce fait son travail. Cherche un autre suspect.", "non");
+  if (conclusion(t) === "nsp" || !juste("panne:" + S.n, p)) return dire("#r-conclure", "Ce test ne suffit pas pour accuser cette pièce. Quel test montre que tout va bien juste avant elle ?", "non");
+  if (t.v !== "non" || !t.ok) return dire("#r-conclure", "Réponds d'abord à la question « Pièce bonne ? » de ce test.", "non");
+  d.conclu = p; d.preuve = "Test : " + METH[t.m] + ". Attendu : " + ATT[t.a] + ". Trouvé : " + t.r + "."; garder(); bon(); nav();
+  dire("#r-conclure", "Diagnostic prouvé. Tu peux passer à la réparation. <button type=\"button\" class=\"lien\" data-aller=\"reparer\">Étape 4 : réparer</button>", "ok");
+};
+
+/* ── Le banc de mesure ── */
+let actif = null, B = null;
+const banc0 = () => ({ sel: "off", on: false, noir: 0, rouge: 0, pile: false, deb: false, inter: false, bouts: "" });
+const RAD = (nm, leg, L) => '<fieldset class="q reg"><legend>' + leg + "</legend>" + L.map(([v, t, a]) => '<label><input type="radio" name="' + nm + '" value="' + v + '"' + (String(B[nm]) === String(v) ? " checked" : "") + (a ? ' aria-label="' + a + '"' : "") + "> " + t + "</label>").join("") + "</fieldset>";
+const COCHE = (nm, t) => '<label class="ligne-coche"><input type="checkbox" name="' + nm + '"' + (B[nm] ? " checked" : "") + "> <span>" + t + "</span></label>";
+const SELECT = [["off", "OFF"], ["v2", "V⎓ 2", "Volts continus, calibre 2"], ["v20", "V⎓ 20", "Volts continus, calibre 20"], ["son", "•)))", "Test du son"]];
+const MEMO = '<details class="memo"><summary>Fiche mémo du multimètre</summary><p><b>Mesurer une tension.</b> Sélecteur sur V⎓, calibre 20. Allumer le système. Pointe noire sur la borne B4 : elle n\'en bouge plus. Pointe rouge sur la borne à tester. Lire l\'écran et noter l\'unité.</p><p>Un signe - devant le nombre : les pointes sont inversées. Un 1 tout seul à gauche : le calibre est trop petit.</p><p><b>Tester si une pièce laisse passer le courant.</b> Retirer une pile. Débrancher la pièce. Sélecteur sur •))). Une pointe à chaque bout. S\'il sonne, le courant peut passer.</p><p>Jamais sur une prise du mur. Jamais le test du son avec les piles en place.</p></details>';
+function ouvrirTest(t) {
+  actif = t; $("#mesure").hidden = false; const n = D().tests.indexOf(t) + 1; $("#mesure-titre").innerHTML = "Test " + n + " : " + nomH(t.p);
+  if (t.m === "cmp") {
+    const elec = famille(t.p) === "elec"; fermerCircuit(); ouvrirLoupe(elec ? null : t.p);
+    $("#mesure-corps").innerHTML = (elec ? "<p>Tu poses la pièce du système à côté de celle de la boîte. Tu regardes, tu touches.</p>" : '<p data-consigne>La pièce du système et celle de la boîte sont côte à côte sur l\'établi. Tourne-les et compare.</p><div class="actions gauche"><button type="button" class="petit" data-tour="face">De face</button><button type="button" class="petit" data-tour="biais">En biais</button><button type="button" class="petit" data-tour="autre">De côté</button></div>') +
+      '<div class="actions gauche"><button type="button" class="sec" data-note="1">Je ne vois aucune différence</button><button type="button" class="sec" data-note="0">Je vois une différence</button></div><p class="retour" id="r-mesure" role="status"></p>';
+  } else {
+    fermerLoupe(); B = banc0(); $("#ccircuit").hidden = false; reperes(); if (genre === "3d" && v3) v3.taille();
+    $("#mesure-corps").innerHTML = '<form id="banc">' + (t.m === "son" ? COCHE("pile", "Retirer une pile du système") + COCHE("deb", "Débrancher " + nomH(t.p)) + (t.p === "I" ? COCHE("inter", "Mettre l'interrupteur sur marche") : "") + RAD("sel", "Sélecteur du multimètre", SELECT) + RAD("bouts", "Les deux pointes", [["", "en l'air"], ["essai", "l'une contre l'autre"], ["piece", "une à chaque bout de la pièce"]])
+      : RAD("on", "Système", [["false", "éteint"], ["true", "allumé, capot fermé"]]) + RAD("sel", "Sélecteur du multimètre", SELECT) + RAD("noir", "Pointe noire sur", [1, 2, 3, 4].map(b => [b, "B" + b])) + RAD("rouge", "Pointe rouge sur", [1, 2, 3, 4].map(b => [b, "B" + b]))) +
+      '</form><p class="ecran" aria-live="polite">Le multimètre affiche : <output id="lu"></output></p><button type="button" class="go" data-noter>Noter ce résultat</button><p class="retour" id="r-mesure" role="status"></p>' + MEMO;
+    circuit();
+  }
+  if (window.LectureImmersive) LectureImmersive.consignes(); $("#mesure-titre").focus({ preventScroll: true }); $("#mesure").scrollIntoView({ block: "nearest", behavior: CALME ? "auto" : "smooth" });
+}
+function fermerCircuit() { $("#ccircuit").hidden = true; }
+function fermerTest() { actif = null; $("#mesure").hidden = true; fermerCircuit(); fermerLoupe(); synchro(); reperes(); }
+const volts = b => { const v = sec().v; return b === 4 || B.pile ? 0 : (b === 3 && !B.on ? 0 : v[b - 1]) * CLES.t; };
+function lecture() {
+  if (B.sel === "off") return { e: "", d: "écran éteint" };
+  if (B.sel === "son") { if (actif.m !== "son") return { e: "- - -", d: "ce réglage ne mesure pas une tension" }; if (!B.pile) return { e: "- - -", d: "arrête : retire d'abord une pile", stop: 1 }; if (B.bouts === "essai") return { e: "•)))", d: "il sonne : il est prêt", son: 1 }; if (B.bouts !== "piece") return { e: "1", d: "pas de son" }; if (!B.deb) return { e: "1", d: "pas de son : la pièce est encore branchée", br: 1 }; const o = sec().c[actif.p] && (actif.p !== "I" || B.inter); return o ? { e: "•)))", d: "il sonne", son: 1, ok: 1, val: 1 } : { e: "1", d: "il ne sonne pas", ok: 1, val: 0 }; }
+  if (actif.m === "son") return { e: "0.00", d: "ce réglage ne teste pas le passage du courant" };
+  if (!B.noir || !B.rouge) return { e: "0.00", d: "une pointe est en l'air" };
+  const u = volts(+B.rouge) - volts(+B.noir); if (B.sel === "v2" && Math.abs(u) > 1.999) return { e: "1", d: "dépassement : le calibre est trop petit" };
+  return { e: u.toFixed(2).replace("-0.00", "0.00"), d: u.toFixed(2).replace("-0.00", "0.00").replace(".", ",") + " volts", u, ok: 1 };
+}
+let audio = null; function bip() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 1100; g.gain.value = .06; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + .45); } catch (e) {} }
+$("#mesure-corps").addEventListener("change", e => { const i = e.target; if (!i.name || !B) return; B[i.name] = i.type === "checkbox" ? i.checked : i.name === "on" ? i.value === "true" : i.name === "noir" || i.name === "rouge" ? +i.value : i.value; dire("#r-mesure", ""); circuit(); if (lecture().son) bip(); });
+$("#mesure-corps").addEventListener("submit", e => e.preventDefault());
+$("#mesure-corps").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !actif) return;
+  if (b.dataset.tour) return V.tourPiece(b.dataset.tour);
+  if (b.dataset.note !== undefined) { const el = famille(actif.p) === "elec"; if (el && b.dataset.note === "0") return dire("#r-mesure", "Regarde bien : les deux pièces sont identiques à l'œil.", "non"); noter(b.dataset.note === "1" ? "aucune différence" : "une différence", b.dataset.note === "1" ? 1 : 0, !el && (sec().x === actif.p) === (b.dataset.note === "1")); return; }
+  if (b.hasAttribute("data-noter")) {
+    const l = lecture(), R = t => dire("#r-mesure", t, "non");
+    if (B.sel === "off") return R("Le multimètre est éteint."); if (l.stop) return R("Danger pour le multimètre : retire une pile avant le test du son.");
+    if (actif.m === "son") { if (B.sel !== "son") return R("Règle le sélecteur sur le symbole du son."); if (!l.ok) return R(l.br ? "Débranche la pièce : ses deux bouts doivent être libres." : "Place une pointe à chaque bout de la pièce."); if (actif.p === "I" && !B.inter) return R("Un interrupteur sur arrêt ne laisse jamais passer le courant. Mets-le sur marche."); return noter(l.val ? "il sonne" : "il ne sonne pas", l.val); }
+    if (B.sel === "son") return R("Le symbole du son ne sert pas à mesurer une tension."); if (!B.on) return R("Ton protocole dit « système allumé »."); if (l.e === "1") return R("L'écran affiche 1 tout seul : le calibre est trop petit."); if (!B.noir || !B.rouge) return R("Place les deux pointes.");
+    const k = +actif.m[1], P = [B.noir, B.rouge].sort().join(""); if (P !== k + "4") return R(B.noir !== 4 && B.rouge !== 4 ? "La pointe noire reste sur B4." : "Ce n'est pas la mesure écrite dans ton protocole. Relis la ligne « Comment ? ».");
+    noter(l.e.replace(".", ",") + " V", Math.abs(l.u) > .5 ? 1 : 0);
+  }
+});
+function noter(txt, val, douteux) {
+  if (douteux) return dire("#r-mesure", { A: "Compare encore : compte les dents des deux pignons, une par une.", B: "Compare encore : compte les dents des deux roues.", C: "Compare encore : place les deux pièces de face et regarde la forme des trous.", D: "Compare encore : suis chaque spire d'un bout à l'autre." }[actif.p], "non");
+  const t = actif; t.r = txt; t.val = val; t.v = null; t.ok = null; t.mot = ""; D().tests.forEach(x => { if (x !== t && x.v === "nsp" && x.r && conclusion(x) !== "nsp") { x.v = null; x.mot = ""; } });
+  garder(); fermerTest(); tests(); bon(); const b = $('[data-j="' + t.i + '"]'); if (b) { b.focus({ preventScroll: true }); b.closest(".test").scrollIntoView({ block: "center", behavior: CALME ? "auto" : "smooth" }); }
+}
+/* Schéma du circuit et multimètre, redessinés à chaque réglage */
+const BOR = { 1: [205, 80], 2: [345, 80], 3: [560, 80], 4: [560, 250] };
+function circuit() {
+  const son = actif.m === "son", p = actif.p, l = lecture(), sorti = son && B.deb, X = (x, y, k, c) => '<path d="M' + x + "," + y + " " + k + '" class="' + c + '"/>', ang = { off: -120, v2: -60, v20: -15, son: 60 }[B.sel];
+  const T = (x, y, t, c) => '<text x="' + x + '" y="' + y + '" class="' + (c || "") + '">' + t + "</text>";
+  let h = '<svg viewBox="0 0 700 470" role="img" aria-label="Schéma du circuit et du multimètre">';
+  h += X(95, 80, "H205", "fil") + (sorti && p === "R" ? X(205, 80, "H232 M318,80 H345", "fil") : X(205, 80, "C240,50 310,110 345,80", "cordon")) + (sorti && p === "I" ? X(345, 80, "H385 M500,80 H560", "fil") : X(345, 80, "H405 M480,80 H560", "fil")) + X(560, 80, "H635 V140 M635,216 V250 H560", "fil") + X(560, 250, "H60 V125", "fil");
+  h += '<rect x="25" y="40" width="70" height="38" rx="6" class="pile"/><rect x="25" y="84" width="70" height="38" rx="6" class="pile' + (B.pile ? " vide" : "") + '"/>' + T(36, 66, "+  pile") + T(36, 110, B.pile ? "retirée" : "pile  -") + T(25, 28, "Piles P", "t");
+  h += T(238, 48, "cordon", "t"); if (!(sorti && p === "I")) h += '<rect x="405" y="52" width="75" height="54" rx="8" class="inter"/><path d="M420,86 L' + ((son ? B.inter : B.on) ? "464,86" : "458,62") + '" class="levier"/><circle cx="420" cy="86" r="4"/><circle cx="466" cy="86" r="4"/>'; h += T(388, 40, "interrupteur I : " + ((son ? B.inter : B.on) ? "marche" : "arrêt"), "t");
+  h += '<circle cx="635" cy="178" r="38" class="moteur"/>' + T(620, 188, "M", "g") + T(520, 183, "moteur", "t");
+  for (const b in BOR) h += '<rect x="' + (BOR[b][0] - 19) + '" y="' + (BOR[b][1] - 16) + '" width="38" height="32" rx="6" class="borne"/>' + T(BOR[b][0] - 11, BOR[b][1] + 6, "B" + b, "b");
+  h += '<rect x="235" y="285" width="190" height="172" rx="16" class="mm"/><rect x="255" y="298" width="150" height="48" rx="6" class="lcd"/><text x="395" y="334" text-anchor="end" class="num">' + (l.e === "1" ? "1        " : l.e) + "</text>";
+  h += '<circle cx="330" cy="396" r="27" class="roue"/><g transform="rotate(' + ang + ' 330 396)"><path d="M330,396 V374" class="fleche"/></g>' + T(252, 416, "OFF", "p") + T(262, 378, "V⎓ 2", "p") + T(310, 364, "V⎓ 20", "p") + T(368, 392, "•)))", "p");
+  h += '<circle cx="290" cy="442" r="8" class="noir"/><circle cx="370" cy="442" r="8" class="rouge"/>' + T(246, 448, "COM", "p") + T(383, 447, "VΩ", "p");
+  const sonde = (x0, c, x, y, d) => '<path d="M' + x0 + ",442 C" + (x0 + d) + ",470 " + (x + d * .3) + "," + (y + 120) + " " + x + "," + (y + 34) + '" class="cable ' + c + '"/><path d="M' + x + "," + (y + 36) + " L" + x + "," + (y + 14) + '" class="pointe ' + c + '"/>';
+  if (son) { const y = 330; h += '<rect x="455" y="290" width="235" height="130" rx="12" class="table"/>' + T(468, 312, sorti ? "Sur la table : " + (p === "R" ? "le cordon" : "l'interrupteur") : "La pièce est encore branchée", "p"); if (sorti) h += p === "R" ? X(500, y + 28, "C540,340 600,390 640,358", "cordon") : X(500, y + 28, "H545 M600,358 H640", "fil") + '<rect x="545" y="334" width="55" height="46" rx="8" class="inter"/><path d="M555,362 L' + (B.inter ? "590,362" : "586,344") + '" class="levier"/>'; const P = B.bouts === "piece" && sorti ? [[500, y + 14], [640, y + 14]] : B.bouts === "essai" ? [[470, 215], [474, 215]] : [[205, 330], [440, 215]]; h += sonde(290, "noir", P[0][0], P[0][1] + (B.bouts === "piece" ? 16 : 0), -20) + sonde(370, "rouge", P[1][0], P[1][1] + (B.bouts === "piece" ? 16 : 0), 40); }
+  else h += (B.noir ? sonde(290, "noir", BOR[B.noir][0] - (B.noir === B.rouge ? 7 : 0), BOR[B.noir][1], -40) : sonde(290, "noir", 190, 330, -40)) + (B.rouge ? sonde(370, "rouge", BOR[B.rouge][0] + (B.noir === B.rouge ? 7 : 0), BOR[B.rouge][1], 40) : sonde(370, "rouge", 470, 330, 40));
+  $("#ccircuit").innerHTML = h + "</svg>"; $("#lu").innerHTML = (l.e ? "<b>" + l.e + "</b> " : "") + "(" + l.d + ")";
+}
+
+/* ── Étape 4 : réparer. Chaque geste est possible ou refusé, comme sur le vrai système ── */
+const GESTES = {
+  pile: ["Une pile", "retirer", "remettre"], R: ["Le cordon", "débrancher", "rebrancher"], I: ["L'interrupteur I", "débrancher", "rebrancher"],
+  trappe: ["La trappe G" + f("G"), "ouvrir", "fermer"], tube: ["Le tube", "vider", ""], E: ["Le bec E" + f("E") + " (2 vis)", "enlever", "remettre"], D: ["La vis D" + f("D"), "tirer et sortir", "remettre"],
+  F: ["Le capot F" + f("F") + " (2 vis)", "enlever", "remettre"], C: ["L'accouplement C" + f("C"), "sortir", "remettre"], B: ["La roue B" + f("B"), "sortir", "remettre"], A: ["Le pignon A" + f("A"), "sortir", "remettre"]
+};
+const groupes = () => [...(S.poste === "moteur" ? [["Électricité", ["pile", "R", "I"]]] : []), ["Côté bec", ["trappe", "tube", "E", "D"]], ["Côté capot", ["F", "C", "B", "A"]]];
+/* Renvoie [message général, message précis] si le geste est impossible */
+function bloque(g) {
+  const m = D().m, d = D(), sort = g === "trappe" ? !d.trappe : g === "tube" ? true : !!m[g], n = (a, b) => [a, b], courant = S.poste === "moteur" && m.pile, sur = "Sécurité : l'énergie n'est pas coupée.";
+  if (g === "trappe") return sort && (!m.D || !m.E) ? n("Les perles tomberaient partout.", "Le tube n'est pas fermé : il manque la vis ou le bec.") : null;
+  if (g === "tube") return d.trappe ? n("Les perles continuent de descendre.", "La trappe G est ouverte : le tube se remplit.") : null;
+  if (g === "pile" && !sort) return !m.F || !m.E ? n("Sécurité : on ne remet pas l'énergie maintenant.", "Le système n'est pas refermé : " + (!m.F ? "le capot F" : "le bec E") + " n'est pas en place.") : !m.R || !m.I ? n("Le circuit n'est pas complet.", "Une pièce électrique n'est pas rebranchée.") : null;
+  if (g === "pile") return null; if (courant) return n(sur, "Une pile est encore en place : retire-la avant de toucher au reste.");
+  if (g === "R" || g === "I") return null;
+  if (sort) {
+    if (g === "E") return d.trappe || !m.tube ? n("Des perles vont tomber.", d.trappe ? "La trappe G est ouverte : les perles descendent encore." : "Le tube est encore plein de perles.") : null;
+    if (g === "D") return m.E ? n("La vis ne sort pas : une pièce la retient.", "Le bec E ferme le bout du tube.") : null;
+    if (g === "C") return m.F ? n("Tu ne peux pas atteindre cette pièce.", "Le capot F est fermé.") : m.D ? n("La pièce ne se dégage pas.", "L'accouplement C est encore enfilé sur l'axe de la vis D.") : null;
+    if (g === "B") return m.F ? n("Tu ne peux pas atteindre cette pièce.", "Le capot F est fermé.") : m.C ? n("La pièce ne se dégage pas.", "L'accouplement C retient l'arbre de la roue B.") : null;
+    if (g === "A") return m.F ? n("Tu ne peux pas atteindre cette pièce.", "Le capot F est fermé.") : m.B ? n("La pièce ne se dégage pas.", "La roue B bloque le passage.") : null;
+    return null;
+  }
+  if (g === "A") return !m.B ? null : n("La place est prise.", "La roue B gêne : elle se monte après le pignon A.");
+  if (g === "B") return !m.A ? n("Il manque une pièce avant.", "Le pignon A se monte avant la roue B.") : null;
+  if (g === "C") return !m.B ? n("Il manque une pièce avant.", "L'accouplement C s'enfile sur l'arbre de la roue B.") : m.D ? n("La place est prise.", "La vis D gêne : recule-la.") : null;
+  if (g === "D") return !m.C ? n("Il manque une pièce avant.", "La vis D entre dans l'accouplement C.") : null;
+  if (g === "E") return !m.D ? n("Il manque une pièce avant.", "La vis D n'est pas dans le tube.") : null;
+  if (g === "F") return !m.A || !m.B || !m.C ? n("Il manque une pièce sous le capot.", "Le pignon A, la roue B et l'accouplement C doivent être en place.") : null;
+  return null;
+}
+const ECH = { pile: "P", R: "R", I: "I", A: "A", B: "B", C: "C", D: "D" };
+function gestes() {
+  const d = D(), m = d.m;
+  redessiner($("#gestes"), groupes().map(([t, L]) => '<div class="groupe"><h3>' + t + "</h3>" + L.map(g => {
+    const la = g === "trappe" ? !d.trappe : g === "tube" ? !m.tube : !!m[g], G = GESTES[g], etat = g === "trappe" ? (d.trappe ? "ouverte" : "fermée") : g === "tube" ? (m.tube ? "vide" : "plein") : la ? "en place" : "sur la table";
+    return '<div class="geste' + (la ? "" : " sorti") + '"><span>' + G[0] + " <small>" + etat + (d.change.includes(ECH[g]) ? ", pièce changée" : "") + "</small></span>" + (g === "tube" && m.tube ? "" : '<button type="button" class="sec" data-k="g' + g + '" data-g="' + g + '">' + maj(la ? G[1] : G[2]) + "</button>") + (!la && ECH[g] && !d.change.includes(ECH[g]) ? '<button type="button" class="go" data-k="x' + g + '" data-x="' + g + '">Prendre la pièce de la boîte</button>' : "") + "</div>";
+  }).join("") + "</div>").join(""));
+  $("#journal").innerHTML = d.journal.map(x => "<li>" + x + "</li>").join("") || '<li class="vide">Tes gestes réussis s\'écrivent ici.</li>';
+}
+$("#gestes").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const d = D(), m = d.m;
+  if (b.dataset.x) { const k = ECH[b.dataset.x]; d.change.push(k); d.journal.push("Prendre la pièce de la boîte : " + (k === "P" ? "une pile" : nom(k)) + "."); dire("#r-geste", "Tu as pris la pièce de la boîte. L'ancienne va dans sa pochette." + (k === "P" ? " Respecte le + et le -." : ""), "ok"); garder(); gestes(); synchro(); bon(); return; }
+  const g = b.dataset.g, r = bloque(g), G = GESTES[g];
+  if (r) { const n = d.refus[g] = (d.refus[g] || 0) + 1; dire("#r-geste", S.aide === "autonome" && n < 2 ? r[0] + " Cherche pourquoi." : r[1], "non"); garder(); return; }
+  d.refus[g] = 0; d.essai2 = false; d.valide = false; let t;
+  if (g === "trappe") { t = d.trappe ? "Fermer la trappe G" : "Ouvrir la trappe G"; d.trappe = !d.trappe; if (d.trappe) m.tube = 0; trappes(); }
+  else if (g === "tube") { m.tube = 1; t = "Vider le tube"; }
+  else { const txt = $("span", b.parentNode).firstChild.textContent.trim(); t = maj(m[g] ? G[1] : G[2]) + " : " + txt.charAt(0).toLowerCase() + txt.slice(1); m[g] = m[g] ? 0 : 1; }
+  d.journal.push(t.replace(/\s+/g, " ") + "."); dire("#r-geste", "Fait.", "ok"); garder(); gestes(); synchro(); bon(); nav();
+};
+const complet = () => ["E", "D", "F", "C", "B", "A", "R", "I", "pile"].every(k => D().m[k]);
+$("#b-vers5").onclick = () => { if (!complet()) return dire("#r-vers5", "Le système n'est pas entièrement remonté.", "non"); if (!D().change.length) return dire("#r-vers5", "Tu n'as changé aucune pièce.", "non"); dire("#r-vers5", ""); aller("valider"); };
+
+/* ── Étape 5 : valider ── */
+$("#b-essai2").onclick = async () => { const d = D(), ferme = !d.trappe; if (!complet()) return dire("#r-essai2", "On ne met jamais en marche un système ouvert. Termine le remontage à l'étape 4.", "non"); dire("#r-essai2", ferme ? "La trappe est fermée : aucune perle ne peut descendre." : "Regarde A, B, l'axe rouge de D, puis le bac.", ferme ? "non" : "info"); if (await essai(comportement(), ferme) && !ferme) { d.essai2 = true; garder(); dire("#r-essai2", "Essai terminé. Que constates-tu ?", "info"); } };
+$("#b-decrire2").onclick = () => decrire("#description2", comportement(), !D().trappe);
+$("#b-valider").onclick = () => {
+  const d = D(), c = comportement(), v = $$("#bilan-essai input:checked").map(i => i.value).join(); if (!d.essai2) return dire("#r-valider", "Fais d'abord l'essai, trappe ouverte.", "non");
+  if (c === SAIN) { if (v !== "tourne,perles") return dire("#r-valider", "Regarde encore, et compare avec ton constat de l'étape 2.", "non"); d.valide = true; if (!S.faits.includes(S.n)) S.faits.push(S.n); garder(); bon(); rapport(); dire("#r-valider", "Réparation validée : le même essai, au début puis à la fin, prouve que la panne a disparu.", "ok"); return; }
+  dire("#r-valider", v ? "Regarde encore : au moins une chose cochée n'est pas vraie." : "Tu as raison : le symptôme est toujours là. As-tu changé la pièce de ton diagnostic ? Retourne à l'étape 4.", v ? "non" : "info");
+};
+const DEBUT = { symptome: "Quand on allumait...", cause: "La pièce en panne était...", preuve: "Nous avons testé... et nous avons trouvé...", reparation: "Nous avons remplacé...", essai: "Maintenant..." };
+function rapport() {
+  const d = D(); $("#rapport").hidden = !d.valide; if (!d.valide) return;
+  for (const t of $$("[data-r]")) { const k = t.dataset.r; if (t.tagName !== "TEXTAREA") continue; if (d.rapport[k] === undefined) d.rapport[k] = k === "symptome" ? d.symptome : S.aide === "accompagne" ? { cause: "La pièce en panne était " + nom(d.conclu) + ".", preuve: d.preuve }[k] || "" : ""; t.value = d.rapport[k]; t.placeholder = S.aide === "autonome" ? "" : DEBUT[k]; }
+}
+$("#rapport").addEventListener("input", e => { if (e.target.dataset.r) { D().rapport[e.target.dataset.r] = e.target.value; garder(); } });
+const esc = s => String(s || "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+$("#b-imprimer").onclick = () => { const r = D().rapport; $("#impression").innerHTML = "<h1>Rapport de réparation</h1><p>Technologie, classe de 4e, P14. Distributeur n° " + S.n + ".</p><p>Prénom : ............................................ Classe : ..................</p>" + [["Symptôme constaté", "symptome"], ["Cause trouvée", "cause"], ["Preuve : test et résultat", "preuve"], ["Réparation faite", "reparation"], ["Essai final", "essai"]].map(([t, k]) => "<h2>" + t + "</h2><p>" + (esc(r[k]) || "...........................................................................................") + "</p>").join("") + "<h2>Mes étapes</h2><ol>" + D().journal.map(x => "<li>" + esc(x) + "</li>").join("") + "</ol>"; window.print(); };
+$("#b-autre").onclick = $("#b-changer").onclick = () => aller("accueil");
+
+/* ── Bon de réparation : il se remplit tout seul ── */
+function bon() {
+  const d = D(); if (!d) return; const c = d.constat, L = [["Distributeur", "n° " + S.n + ", " + (S.poste === "moteur" ? "avec moteur" : "avec manivelle")], ["Symptôme", esc(d.symptome)], ["Suspects", d.suspects.map(k => court(k)).join(", ")], ["Tests faits", d.tests.filter(t => t.r).length || ""], ["Pièce en panne", d.conclu ? court(d.conclu) : ""], ["Pièce changée", d.change.map(k => court(k)).join(", ")], ["Essai final", d.valide ? "réussi" : ""]];
+  $("#bon").innerHTML = "<h2>Bon de réparation</h2><dl>" + L.map(([a, b]) => "<div" + (b ? ' class="plein"' : "") + "><dt>" + a + "</dt><dd>" + (b || "...") + "</dd></div>").join("") + "</dl>" + (d.valide ? '<p class="tampon">Réparé</p>' : "");
+}
+
+/* ── Coups de pouce : une carte à la fois ── */
+const POUCE = {
+  elec: ["Diagnostiquer : rien ne tourne", ["Suis le chemin du courant avec le doigt, du + des piles jusqu'au -. Quels composants rencontres-tu ? Un seul composant en panne peut-il tout arrêter ?", "Ouvre la fiche mémo du multimètre. Laisse la pointe noire sur B4. Déplace seulement la pointe rouge, borne après borne. Dans quel ordre vas-tu tester les bornes ?", "Exemple : une lampe de poche, avec une pile, un fil, un bouton et une lampe. La tension est là avant une pièce et absente après : que penser de cette pièce ?"]],
+  meca: ["Diagnostiquer : ça tourne, mais mal", ["Le mouvement passe d'une pièce à l'autre : A, puis B, puis C, puis D. Quelle est la dernière pièce qui tourne bien ?", "Une pièce s'arrête ? Regarde l'endroit où elle touche la pièce d'avant. Tout tourne, mais mal ou pour rien ? La forme d'une pièce est peut-être abîmée.", "Compare la pièce du système avec la même pièce dans la boîte. Compte, regarde dans les trous. Qu'est-ce qui est différent ?"]],
+  rep: ["Réparer", ["Avant de démonter, pose-toi trois questions. L'énergie est-elle coupée ? La trappe G est-elle fermée ? Le tube est-il vide de perles ?", "Affiche la vue éclatée. Par quel côté la pièce peut-elle sortir ? Quelle pièce la bloque ? Enlève d'abord celle qui bloque.", "Pour remonter, suis tes étapes à l'envers. Chaque pièce n'a qu'un seul sens de montage."]]
+};
+let vuP = {};
+function pouce() {
+  const L = S.e === "diagnostiquer" ? (S.poste === "moteur" ? ["elec", "meca"] : ["meca"]) : S.e === "reparer" ? ["rep"] : []; $("#pouce").hidden = !L.length;
+  redessiner($("#pouce"), "<h2>Coups de pouce</h2>" + L.map(k => { const n = vuP[k] || 0, [t, C] = POUCE[k]; return '<div class="serie"><p><b>' + t + "</b></p>" + C.slice(0, n).map((x, i) => '<p class="carte-p"><span class="niv" aria-label="Carte ' + (i + 1) + ' sur 3">' + "◆".repeat(i + 1) + "◇".repeat(2 - i) + "</span>" + x + ' <button type="button" class="oreille" data-dire="' + k + i + '" aria-label="Écouter cette carte">🔊</button></p>').join("") + (n < 3 ? '<button type="button" class="petit" data-k="p' + k + '" data-p="' + k + '">' + (n ? "Carte suivante" : "Prendre la première carte") + "</button>" : "") + "</div>"; }).join(""));
+}
+$("#pouce").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.p) { vuP[b.dataset.p] = (vuP[b.dataset.p] || 0) + 1; pouce(); } if (b.dataset.dire) lireTexte(POUCE[b.dataset.dire.slice(0, -1)][1][+b.dataset.dire.slice(-1)]); };
+function lireTexte(t) { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; const v = s.getVoices().filter(x => /^fr/i.test(x.lang)); u.voice = v.find(x => x.localService) || v[0] || null; s.speak(u); }
+
+/* ── Navigation ── */
+function permis(e) { const d = D(); if (e === "accueil") return ""; if (!d) return "Choisis d'abord un distributeur."; if (e === "diagnostiquer" && !d.constatOk) return "Vérifie d'abord ton constat, à l'étape 2."; if (e === "reparer" && !d.conclu) return "Prouve d'abord ton diagnostic, à l'étape 3."; if (e === "valider" && !(d.conclu && d.change.length && complet())) return "Change la pièce et remonte tout, à l'étape 4."; return ""; }
+function nav() { for (const b of $$("#etapes button")) { const e = b.dataset.e, r = permis(e), i = ETAPES.indexOf(e), d = D(); b.setAttribute("aria-disabled", !!r); b.title = r; if (S.e === e) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); b.classList.toggle("fait", !!d && [exploreFini(), d.constatOk, !!d.conclu, d.change.length > 0 && complet(), d.valide][i]); } }
+function aller(e, discret) {
+  const r = permis(e); if (r) { if (!discret) dire("#r-nav", r, "non"); return false; }
+  dire("#r-nav", "");
+  if (imageVue) image(false);
+  if (V && V.stop) V.stop(); occupe = false; if (window.LectureImmersive && LectureImmersive.actif()) LectureImmersive.stop(); if (actif) fermerTest(); fermerLoupe(); S.e = e; garder(); peindre(); if (!discret) { const h = e === "accueil" ? $("#accueil h2") : $("#e-" + e + " h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); (e === "accueil" ? document.body : matchMedia("(max-width:900px)").matches ? $("#travail") : $("#atelier")).scrollIntoView({ block: "start" }); }
+  if (location.hash.slice(1) !== e) history.replaceState(null, "", location.pathname + location.search + "#" + e); return true;
+}
+$("#etapes").onclick = e => { const b = e.target.closest("[data-e]"); if (b) aller(b.dataset.e); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-aller]"); if (b) aller(b.dataset.aller); });
+window.addEventListener("hashchange", () => { const e = location.hash.slice(1); if (e !== S.e && (ETAPES.includes(e) || e === "accueil")) aller(e); });
+function peindre() {
+  const at = S.e !== "accueil"; $("#accueil").hidden = at; $("#atelier").hidden = !at; document.body.dataset.poste = S.poste; document.body.dataset.etape = S.e; $("#arbre-bloc").classList.toggle("etape", S.poste === "manivelle");
+  $$("[data-aide]").forEach(b => b.setAttribute("aria-pressed", b.dataset.aide === S.aide)); if (!at) return accueil();
+  const d = D(); for (const e of ETAPES) $("#e-" + e).hidden = S.e !== e; $("#quel").textContent = "Distributeur n° " + S.n;
+  $("#roles").hidden = S.qui !== "deux"; if (S.qui === "deux") { const ch = ["reparer", "valider"].includes(S.e); $("#roles").innerHTML = (ch ? "<p><b>Changez de rôle.</b></p>" : "") + "<p><b>Pilote :</b> manipule.</p><p><b>Vérificateur :</b> lit, contrôle et note.</p>"; }
+  $("#b-tube").hidden = S.e !== "decouvrir"; $("#eclate").value = 0; if (V) V.eclater(0); nav(); bon(); pouce(); coches(); trappes();
+  if (S.e === "constater") { for (const q of $$("#constat [data-c]")) { $$("input", q).forEach(i => { i.checked = d.constat[q.dataset.c] === i.value; }); q.classList.remove("ok", "non"); $(".rep", q).textContent = ""; } $("#symptome").value = d.symptome; $("#symptome").placeholder = S.aide === "autonome" ? "" : S.poste === "moteur" ? "Quand on allume, ..." : "Quand on tourne la manivelle, ..."; ["#r-essai", "#r-constat", "#r-vers3"].forEach(x => dire(x, "")); $("#description").hidden = true; if (d.constatOk) dire("#r-constat", "Ton constat est juste.", "ok"); }
+  if (S.e === "diagnostiquer") { $("#suspects").innerHTML = pieces().map(k => '<label><input type="checkbox" value="' + k + '"' + (d.suspects.includes(k) ? " checked" : "") + "> <span>" + court(k) + "</span></label>").join(""); const L = pieces().map(k => [k, nom(k)]); $("#n-piece").innerHTML = opts(L); $("#c-piece").innerHTML = opts(L); exemple(); choixTest(); tests(); arbre(); ["#r-suspects", "#r-ajouter", "#r-conclure"].forEach(x => dire(x, "")); if (d.conclu) { $("#c-piece").value = d.conclu; dire("#r-conclure", "Diagnostic prouvé. <button type=\"button\" class=\"lien\" data-aller=\"reparer\">Étape 4 : réparer</button>", "ok"); } }
+  if (S.e === "reparer") { gestes(); dire("#r-geste", ""); dire("#r-vers5", ""); }
+  if (S.e === "valider") { ["#r-essai2", "#r-valider"].forEach(x => dire(x, "")); $("#description2").hidden = true; $$("#bilan-essai input").forEach(i => { i.checked = d.valide; }); rapport(); }
+  if (!V) pret = choisirVue(webgl() ? "3d" : "dessin").then(() => { if (Q.has("no3d")) { $("#alerte3d").hidden = false; $("#b-3d").disabled = true; } }); else { synchro(true); reperes(); if (genre === "3d") { v3.taille(); v3.vue(S.e === "decouvrir" || S.e === "reparer" ? "ensemble" : "essai"); } }
+}
+function exemple() { const d = D(); if (S.aide !== "accompagne" || d.tests.length || d.num) return; const p = d.constat.A === "n" ? "P" : "B"; const t = p === "P" ? { p, m: "v1", a: "volt" } : { p, m: "cmp", a: "dents" }; d.tests.push({ i: ++d.num, ...t, r: null, v: null, ex: true }); garder(); }
+$(".aides").onclick = e => { const b = e.target.closest("[data-aide]"); if (!b) return; S.aide = b.dataset.aide; garder(); $$("[data-aide]").forEach(x => x.setAttribute("aria-pressed", x === b)); $$('[name="aide"]').forEach(i => { i.checked = i.value === S.aide; }); if (S.e === "diagnostiquer") { exemple(); choixTest(); tests(); } if (S.e === "valider") rapport(); if (S.e === "constater") $("#symptome").placeholder = S.aide === "autonome" ? "" : S.poste === "moteur" ? "Quand on allume, ..." : "Quand on tourne la manivelle, ..."; };
+
+/* ── Accueil ── */
+function accueil() {
+  for (const k of ["poste", "aide", "qui"]) $$('[name="' + k + '"]').forEach(i => { i.checked = i.value === S[k]; });
+  $("#numeros").innerHTML = (S.poste === "moteur" ? [1, 2, 3, 4, 5, 6] : [7, 8, 9]).map(n => '<label class="num"><input type="radio" name="n" value="' + n + '"' + (S.n === n ? " checked" : "") + "><span><b>n° " + n + "</b>" + (S.faits.includes(n) ? "<small>réparé</small>" : "") + "</span></label>").join("");
+}
+$("#choix").addEventListener("change", e => { const i = e.target; if (i.name === "n") return; S[i.name] = i.value; document.body.dataset.poste = S.poste; garder(); if (i.name === "poste") accueil(); });
+$("#choix").addEventListener("submit", e => { e.preventDefault(); const i = $('[name="n"]:checked'); if (!i) { $("#note-num").textContent = "Choisis un numéro de distributeur."; $("#note-num").classList.add("refus"); $('[name="n"]').focus(); return; } $("#note-num").classList.remove("refus"); prendre(+i.value); aller(exploreFini() ? "constater" : "decouvrir"); });
+function prendre(n) { if (S.n !== n || !S.d || S.d.valide) { S.n = n; S.d = dneuf(); vuP = {}; garder(); } }
+$("#b-reset").onclick = () => { if (!confirm("Tout recommencer ? Tes réponses dans cette page seront effacées.")) return; if (V && V.stop) V.stop(); S = neuf(); vuP = {}; garder(); $$("[data-quiz] input,[data-quiz] select").forEach(i => { if (/radio|checkbox/.test(i.type)) i.checked = false; else i.value = ""; }); $$(".q").forEach(q => { q.classList.remove("ok", "non"); const r = $(".rep", q); if (r) r.textContent = ""; }); $$(".retour").forEach(r => dire(r, "")); aller("accueil"); };
+$("#b-lex").onclick = () => { const l = $("#lexique"); l.hidden = !l.hidden; $("#b-lex").setAttribute("aria-expanded", !l.hidden); if (!l.hidden) { const h = $("h2", l); h.tabIndex = -1; h.focus(); } };
+new (window.ResizeObserver || function () { this.observe = () => {}; })(() => { if (genre !== "3d" && v2) placerReperes(v2.points(S.poste)); }).observe($("#scene"));
+
+/* ── Départ : ?d=3 ouvre un distributeur, #constater une étape ── */
+if (/^[1-9]$/.test(Q.get("d") || "")) { const n = +Q.get("d"); S.poste = n > 6 ? "manivelle" : "moteur"; prendre(n); if (S.e === "accueil") S.e = "decouvrir"; }
+const h0 = location.hash.slice(1); remplirQuiz(); if (S.e !== "accueil" && (!S.d || permis(S.e))) S.e = "accueil"; if (h0 && h0 !== S.e && (ETAPES.includes(h0) || h0 === "accueil") && !permis(h0)) S.e = h0;
+peindre();
+window.P14 = { version: "2026-12-29a" };
+})();
+</script>
+</body>
+</html>
