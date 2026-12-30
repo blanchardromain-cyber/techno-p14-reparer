@@ -127,6 +127,7 @@ legend{padding:0;font-weight:700;margin-bottom:8px}
 .alerte{background:#fff8dc;border-left:6px solid var(--jaune);padding:10px 14px;margin:8px 0;max-width:none}
 .eclate{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-size:.93rem}
 .eclate input{width:130px;height:44px;accent-color:var(--bleu)}
+.prog{position:relative;background:#fff;border-left:6px solid var(--bleu);border-radius:0 8px 8px 0;padding:10px 64px 10px 14px;margin:0 0 10px;font-size:.95rem}.prog p{margin:0 0 6px;max-width:none}.prog ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:5px}.prog li{display:flex;gap:9px;align-items:flex-start}.prog li>b{flex:none;min-width:27px;height:27px;border:2px solid var(--encre);border-radius:14px;display:grid;place-items:center;font-size:.88rem;line-height:1}.prog .note{margin:0}.prog .oreille{position:absolute;right:10px;top:10px}
 .fiche{font-size:.95rem;min-height:1.6em;margin:0 0 10px;max-width:none}
 .etl{position:absolute;margin:0;background:rgba(255,255,255,.94);border:1px solid var(--gris);border-radius:6px;padding:4px 10px;font-weight:700;font-size:.93rem;bottom:10px}
 .etl.n0{left:25%;transform:translateX(-50%)}.etl.n1{left:75%;transform:translateX(-50%)}
@@ -378,7 +379,7 @@ body[data-vue=dessin] [data-tour],body[data-vue=dessin] .v3,body:not([data-vue=d
       <div class="scene-tete" data-nolecture>
         <span class="bascule" role="group" aria-label="Type de vue"><button type="button" id="b-3d">3D</button><button type="button" id="b-dessin">Dessin</button></span>
         <span class="vues" id="vues" role="group" aria-label="Point de vue">
-          <button type="button" data-vue="essai">Tout</button><button type="button" data-vue="engrenages">Engrenages</button><button type="button" data-vue="bac">Bac</button><button type="button" data-vue="arriere">Arrière</button>
+          <button type="button" data-vue="essai">Tout</button><button type="button" data-vue="engrenages">Engrenages</button><button type="button" data-vue="bac">Bac</button><button type="button" data-vue="arriere">Arrière</button><button type="button" data-vue="carte" id="b-vcarte" hidden>Carte</button>
         </span>
         <span class="tours" id="tours" role="group" aria-label="Tourner et zoomer">
           <button type="button" data-t="g" aria-label="Tourner vers la gauche">◀</button><button type="button" data-t="d" aria-label="Tourner vers la droite">▶</button><button type="button" data-t="p" aria-label="Zoomer">+</button><button type="button" data-t="m" aria-label="Dézoomer">-</button>
@@ -391,7 +392,19 @@ body[data-vue=dessin] [data-tour],body[data-vue=dessin] .v3,body:not([data-vue=d
         <button type="button" class="petit" id="b-capot" aria-pressed="false">Cacher le capot F <i class="f f-F"></i></button>
         <button type="button" class="petit v2" id="b-image" aria-pressed="false">Voir la vue éclatée</button>
         <button type="button" class="petit" id="b-tube" aria-pressed="false">Voir dans le tube</button>
+        <button type="button" class="petit" id="b-prog" aria-pressed="false" hidden>Version programmable</button>
       </div>
+      <section class="prog" id="prog" aria-label="Version programmable" hidden>
+        <p id="prog-texte"><b>Version programmable.</b> C'est une autre activité : la carte ne sert pas à trouver la panne.</p>
+        <ul>
+          <li><b>1</b><span>Carte Arduino et shield Grove (la platine des prises), dans leur boîtier translucide. Il est posé sur la table, dans le cadre bleu. Il n'est jamais fixé.</span></li>
+          <li><b>2</b><span>Bouton : il envoie un signal à la carte.</span></li>
+          <li><b>3</b><span>Afficheur : il montre un nombre.</span></li>
+          <li><b>4</b><span>Relais : la carte le commande. Il prend la place de l'interrupteur I.</span></li>
+        </ul>
+        <p class="note">Trois câbles Grove relient les modules à la carte. Ils passent par les fentes du couvercle. Les formes sont simplifiées.</p>
+        <button type="button" class="oreille" id="prog-dire" aria-label="Écouter le texte de la version programmable"><span aria-hidden="true">🔊</span></button>
+      </section>
       <p class="fiche" id="fiche" aria-live="polite">Clique sur un repère pour connaître la pièce.</p>
       <section class="bon" id="bon" aria-label="Bon de réparation"></section>
     </div>
@@ -554,7 +567,7 @@ body[data-vue=dessin] [data-tour],body[data-vue=dessin] .v3,body:not([data-vue=d
   </div>
 </div>
 </main>
-<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-30a</span></footer>
+<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-30c</span></footer>
 <div id="impression" aria-hidden="true"></div>
 <script>window.CONFORT_LECTURE={hote:"#barre",racine:"#page",fonts:"fonts/"};window.LECTURE_IMMERSIVE={hote:"#barre",racine:"#page",sectionsFermees:"",selecteurs:"h1,h2,h3,legend,p,li,dt,dd,label,.opt b,.opt small"};</script>
 <script src="js/confort-lecture.js" defer></script>
@@ -702,6 +715,7 @@ const nom = k => NOM[k] + (FORME[k] ? " " + FORME[k] : "");
 const nomH = k => NOM[k] + f(k), court = k => nomH(k).replace(/^(les |le |la |l')/, "");
 const maj = s => s.charAt(0).toUpperCase() + s.slice(1);
 const FICHE = {
+  1: "1. Carte Arduino et shield Grove, dans leur boîtier translucide. Posé sur la table, jamais fixé.", 2: "2. Bouton. Il envoie un signal à la carte.", 3: "3. Afficheur. Il montre un nombre.", 4: "4. Relais. La carte le commande. Il prend la place de l'interrupteur I.",
   A: "Pignon A. Bleu : il fait partie de la transmission. Imprimé en 3D.", B: "Roue B. Bleue : elle fait partie de la transmission. Imprimée en 3D.", C: "Accouplement C. Bleu : il fait partie de la transmission. Imprimé en 3D.",
   D: "Vis D. Rouge. Imprimée en 3D. Elle est cachée dans le tube.", E: "Bec E. Noir : il fait partie de la structure. Tenu par 2 vis.", F: "Capot F. Transparent : on voit les engrenages sans pouvoir les toucher. Posé sur les deux flasques en bois. Tenu par 2 vis, dans 2 équerres noires.",
   G: "Trappe G. En tilleul, découpée au laser. Elle coulisse.", K: "Manivelle K. Jaune : c'est là que l'on pose la main.", P: "Piles P. Deux piles rechargeables AA.", I: "Interrupteur I. Boîtier jaune : c'est là que l'on pose la main.", M: "Moteur M. Le moteur et ses petits engrenages sont dans le même boîtier."
@@ -734,7 +748,7 @@ const opts = (L, vide) => (vide !== null ? '<option value="">' + (vide || "Chois
 function redessiner(el, html) { const a = document.activeElement, k = el.contains(a) ? a.getAttribute("data-k") : null; el.innerHTML = html; if (k) { const x = $('[data-k="' + k + '"]', el); if (x) x.focus(); else { el.tabIndex = -1; el.focus({ preventScroll: true }); } } }
 
 /* ── Établi : 3D ou dessin, même commande ── */
-let pret = null, v3 = null, v2 = null, V = null, genre = null, capotCache = false, tubeVu = false, occupe = false, loupe = null;
+let pret = null, v3 = null, v2 = null, V = null, genre = null, capotCache = false, tubeVu = false, progVu = false, occupe = false, loupe = null;
 const boite3 = $("#c3d"), boite2 = $("#c2d");
 function webgl() { if (Q.has("no3d")) return false; try { const c = document.createElement("canvas"); return !!(window.WebGL2RenderingContext && c.getContext("webgl2")); } catch (e) { return false; } }
 function charger(src) { return new Promise((ok, ko) => { const s = document.createElement("script"), t = setTimeout(() => ko(new Error("trop long")), 25000); s.src = src; s.onload = () => { clearTimeout(t); ok(); }; s.onerror = () => { clearTimeout(t); ko(new Error("absent")); }; document.head.appendChild(s); }); }
@@ -754,7 +768,7 @@ async function choisirVue(g) {
   if (imageVue) image(false);
   genre = g; V = g === "3d" ? v3 : v2; document.body.dataset.vue = g; boite3.hidden = g !== "3d"; boite2.hidden = g === "3d";
   $("#b-3d").setAttribute("aria-pressed", g === "3d"); $("#b-dessin").setAttribute("aria-pressed", g !== "3d"); $("#vues").hidden = $("#tours").hidden = $("#l-eclate").hidden = $("#b-capot").hidden = g !== "3d";
-  if (g === "3d") v3.taille(); synchro(true); reperes();
+  if (g === "3d") v3.taille(); synchro(true); reperes(); if (progVu) prog(true);
 }
 const dehors = () => { const m = D().m, L = ["E", "D", "F", "C", "B", "A", "R", "I"].filter(k => !m[k]); if (!m.pile) L.push("P"); return L; };
 function synchro(sansAnim) {
@@ -768,7 +782,7 @@ function synchro(sansAnim) {
 }
 /* Repères cliquables posés sur la vue */
 function reperes() {
-  const L = S.poste === "moteur" ? ["A", "B", "C", "D", "E", "F", "G", "P", "I", "M"] : ["A", "B", "C", "D", "E", "F", "G", "K"];
+  const L = progVu ? ["1", "2", "3", "4", "P", "M"] : S.poste === "moteur" ? ["A", "B", "C", "D", "E", "F", "G", "P", "I", "M"] : ["A", "B", "C", "D", "E", "F", "G", "K"];
   dernier = ""; $("#reperes").innerHTML = '<svg id="traits" aria-hidden="true"></svg>' + L.map(k => '<button type="button" data-r="' + k + '" aria-label="Repère ' + k + '">' + k + f(k) + "</button>").join("");
   if (genre !== "3d" && v2) placerReperes(v2.points(S.poste)); else if (v3) v3.bouger(0, 0);
 }
@@ -798,10 +812,17 @@ $("#b-tube").onclick = () => { tubeVu = !tubeVu; $("#b-tube").setAttribute("aria
 /* Vue éclatée en image, pour le mode Dessin */
 let imageVue = false; const vus = new Set();
 function image(v) {
-  imageVue = v; const i = $("#cimage"); if (v) { i.src = "img/eclatee-" + S.poste + ".jpg"; i.alt = "Vue éclatée : les pièces sont écartées les unes des autres."; explorer("eclater"); }
-  i.hidden = !v; $("#b-image").setAttribute("aria-pressed", v); $("#b-image").textContent = v ? "Revenir au dessin" : "Voir la vue éclatée"; dernier = ""; if (v2 && genre !== "3d") placerReperes(v2.points(S.poste));
+  imageVue = v; const i = $("#cimage"), pg = v === "prog", ec = !!v && !pg; if (v) { i.src = pg ? "img/programmable.jpg" : "img/eclatee-" + S.poste + ".jpg"; i.alt = pg ? "Version programmable. 1, la carte Arduino et le shield Grove dans leur boîtier translucide, posé sur la table devant le système. 2, le bouton. 3, l'afficheur. 4, le relais. Trois câbles vont des modules à la carte." : "Vue éclatée : les pièces sont écartées les unes des autres."; if (ec) explorer("eclater"); }
+  i.hidden = !v; $("#b-image").setAttribute("aria-pressed", ec); $("#b-image").textContent = ec ? "Revenir au dessin" : "Voir la vue éclatée"; dernier = ""; if (v2 && genre !== "3d") placerReperes(v2.points(S.poste));
 }
-$("#b-image").onclick = () => image(!imageVue);
+$("#b-image").onclick = () => { const v = imageVue !== true; if (progVu) prog(false); image(v); };
+/* Version programmable : la carte Arduino et ses modules, seulement à l'étape 1 et avec le moteur */
+function prog(v) {
+  progVu = !!v && S.e === "decouvrir" && S.poste === "moteur"; const b = $("#b-prog"); b.setAttribute("aria-pressed", progVu); b.textContent = progVu ? "Revenir au système normal" : "Version programmable"; $("#prog").hidden = $("#b-vcarte").hidden = !progVu; $("#fiche").textContent = "Clique sur un repère pour connaître la pièce.";
+  $("#eclate").value = 0; if (V) V.eclater(0); if (v3) v3.prog(progVu); if (V && genre !== "3d" && (progVu || imageVue === "prog")) image(progVu && "prog"); if (V) reperes();
+}
+$("#b-prog").onclick = () => { fermerLoupe(); prog(!progVu); };
+$("#prog-dire").onclick = () => lireTexte($("#prog-texte").textContent + " " + $$("#prog li").map(l => $("b", l).textContent + ". " + $("span", l).textContent).join(" ") + " " + $("#prog .note").textContent);
 function explorer(x) { if (S.e !== "decouvrir" || S.explore[x]) return; S.explore[x] = 1; garder(); coches(); }
 const exploreFini = () => $$("#explore li").filter(l => !l.classList.contains(document.body.dataset.vue === "dessin" ? "v3" : "v2")).every(l => S.explore[l.dataset.x]);
 const coches = () => $$("#explore li").forEach(l => { const o = !!S.explore[l.dataset.x]; l.classList.toggle("fait", o); l.setAttribute("aria-label", l.textContent.trim() + (o ? " Fait." : " À faire.")); });
@@ -810,7 +831,7 @@ const coches = () => $$("#explore li").forEach(l => { const o = !!S.explore[l.da
 const SAIN = { A: "t", B: "t", C: "t", D: "t", q: "b", debit: 40 };
 function comportement(origine) { const s = sec(); return !origine && D().change.includes(s.x) ? SAIN : { A: s.m[0], B: s.m[1], C: s.m[2], D: s.m[3], q: s.q, debit: s.debit, trou: s.trou }; }
 async function essai(c, ferme, quoi) {
-  if (!V && pret) await pret; if (!V || occupe) return false; occupe = quoi || "essai"; if (imageVue) image(false); $("#eclate").value = 0; V.eclater(0); fermerLoupe(); fermerCircuit(); synchro();
+  if (!V && pret) await pret; if (!V || occupe) return false; occupe = quoi || "essai"; if (progVu && genre !== "3d") prog(false); if (imageVue) image(false); $("#eclate").value = 0; V.eclater(0); fermerLoupe(); fermerCircuit(); synchro();
   $$("[data-marche]").forEach(b => { b.setAttribute("aria-disabled", "true"); });
   const fini = await V.marche({ ...c, ferme, duree: 10 }); occupe = false; $$("[data-marche]").forEach(b => { b.removeAttribute("aria-disabled"); }); return fini !== false;
 }
@@ -1114,7 +1135,7 @@ function nav() { for (const b of $$("#etapes button")) { const e = b.dataset.e, 
 function aller(e, discret) {
   const r = permis(e); if (r) { if (!discret) dire("#r-nav", r, "non"); return false; }
   dire("#r-nav", "");
-  if (imageVue) image(false);
+  if (progVu) prog(false); if (imageVue) image(false);
   if (V && V.stop) V.stop(); occupe = false; if (window.LectureImmersive && LectureImmersive.actif()) LectureImmersive.stop(); if (actif) fermerTest(); fermerLoupe(); S.e = e; garder(); peindre(); if (!discret) { const h = e === "accueil" ? $("#accueil h2") : $("#e-" + e + " h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); (e === "accueil" ? document.body : matchMedia("(max-width:900px)").matches ? $("#travail") : $("#atelier")).scrollIntoView({ block: "start" }); }
   if (location.hash.slice(1) !== e) history.replaceState(null, "", location.pathname + location.search + "#" + e); return true;
 }
@@ -1126,7 +1147,7 @@ function peindre() {
   $$("[data-aide]").forEach(b => b.setAttribute("aria-pressed", b.dataset.aide === S.aide)); if (!at) return accueil();
   const d = D(); for (const e of ETAPES) $("#e-" + e).hidden = S.e !== e; $("#quel").textContent = "Distributeur n° " + S.n;
   $("#roles").hidden = S.qui !== "deux"; if (S.qui === "deux") { const ch = ["reparer", "valider"].includes(S.e); $("#roles").innerHTML = (ch ? "<p><b>Changez de rôle.</b></p>" : "") + "<p><b>Pilote :</b> manipule.</p><p><b>Vérificateur :</b> lit, contrôle et note.</p>"; }
-  $("#b-tube").hidden = S.e !== "decouvrir"; $("#eclate").value = 0; if (V) V.eclater(0); nav(); bon(); pouce(); coches(); trappes();
+  $("#b-tube").hidden = S.e !== "decouvrir"; $("#b-prog").hidden = S.e !== "decouvrir" || S.poste !== "moteur"; $("#eclate").value = 0; if (V) V.eclater(0); nav(); bon(); pouce(); coches(); trappes();
   if (S.e === "constater") { for (const q of $$("#constat [data-c]")) { $$("input", q).forEach(i => { i.checked = d.constat[q.dataset.c] === i.value; }); q.classList.remove("ok", "non"); $(".rep", q).textContent = ""; } $("#symptome").value = d.symptome; $("#symptome").placeholder = S.aide === "autonome" ? "" : S.poste === "moteur" ? "Quand on allume, ..." : "Quand on tourne la manivelle, ..."; ["#r-essai", "#r-constat", "#r-vers3"].forEach(x => dire(x, "")); $("#description").hidden = true; if (d.constatOk) dire("#r-constat", "Ton constat est juste.", "ok"); }
   if (S.e === "diagnostiquer") { $("#suspects").innerHTML = pieces().map(k => '<label><input type="checkbox" value="' + k + '"' + (d.suspects.includes(k) ? " checked" : "") + "> <span>" + court(k) + "</span></label>").join(""); const L = pieces().map(k => [k, nom(k)]); $("#n-piece").innerHTML = opts(L); $("#c-piece").innerHTML = opts(L); exemple(); choixTest(); tests(); arbre(); ["#r-suspects", "#r-ajouter", "#r-conclure"].forEach(x => dire(x, "")); if (d.conclu) { $("#c-piece").value = d.conclu; dire("#r-conclure", "Diagnostic prouvé. <button type=\"button\" class=\"lien\" data-aller=\"reparer\">Étape 4 : réparer</button>", "ok"); } }
   if (S.e === "reparer") { gestes(); dire("#r-geste", ""); dire("#r-vers5", ""); }
@@ -1152,7 +1173,7 @@ new (window.ResizeObserver || function () { this.observe = () => {}; })(() => { 
 if (/^[1-9]$/.test(Q.get("d") || "")) { const n = +Q.get("d"); S.poste = n > 6 ? "manivelle" : "moteur"; prendre(n); if (S.e === "accueil") S.e = "decouvrir"; }
 const h0 = location.hash.slice(1); remplirQuiz(); if (S.e !== "accueil" && (!S.d || permis(S.e))) S.e = "accueil"; if (h0 && h0 !== S.e && (ETAPES.includes(h0) || h0 === "accueil") && !permis(h0)) S.e = h0;
 peindre();
-window.P14 = { version: "2026-12-30a" };
+window.P14 = { version: "2026-12-30c" };
 })();
 </script>
 </body>
