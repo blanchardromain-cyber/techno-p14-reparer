@@ -29,7 +29,7 @@ Vue 3D ou dessin, consignes lues à voix haute par le navigateur, clavier seul, 
 - `index.html` : la page.
 - `js/vue3d.js` : la vue 3D (three.js) et le modèle.
 - `js/confort-lecture.js`, `js/lecture-immersive.js` : outils de confort du site de Technologie.
-- `img/`, `fonts/` : vues éclatées et polices.
+- `img/`, `fonts/` : vues éclatées, vue de la version programmable et polices.
 
 ## Licences des éléments repris
 
