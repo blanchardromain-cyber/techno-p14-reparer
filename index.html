@@ -554,7 +554,7 @@ body[data-vue=dessin] [data-tour],body[data-vue=dessin] .v3,body:not([data-vue=d
   </div>
 </div>
 </main>
-<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-29a</span></footer>
+<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-30a</span></footer>
 <div id="impression" aria-hidden="true"></div>
 <script>window.CONFORT_LECTURE={hote:"#barre",racine:"#page",fonts:"fonts/"};window.LECTURE_IMMERSIVE={hote:"#barre",racine:"#page",sectionsFermees:"",selecteurs:"h1,h2,h3,legend,p,li,dt,dd,label,.opt b,.opt small"};</script>
 <script src="js/confort-lecture.js" defer></script>
@@ -602,11 +602,13 @@ function Dessin(boite, o) {
       if (la("I")) h += r(X(-33), Y(30), 2.3 * 22, 2.3 * 22, C.jaune, BORD + ' rx="4"') + r(X(-29), Y(34), 2.3 * 12, 9, C.noir, 'rx="3"'); if (la("R")) h += '<path d="M' + X(-78) + "," + Y(8) + " C" + X(-76) + "," + Y(48) + " " + X(-52) + "," + Y(48) + " " + X(-50) + "," + Y(8) + '" fill="none" stroke="#6b7480" stroke-width="7" stroke-linecap="round"/>';
     } else h += r(X(-24), Y(69), 2.3 * 20, 14, C.jaune, BORD) + '<g data-g="k"></g>';
     h += r(X(-10), Y(104), 24, Y(0) - Y(104), C.bois, BORD) + r(X(66), Y(104), 27, Y(0) - Y(104), C.bois, BORD);
+    /* Équerres du capot : elles restent en place quand on l'enlève */
+    h += [0, 53].map(x => r(X(x) + (x ? 0 : 5), Y(104), 2.3 * 13 - 3, 2.3 * 26, C.noir, BORD)).join("");
     /* Transmission de côté */
     if (la("A")) h += r(X(4), Y(66 + 13.5), 2.3 * 12, 2.3 * 27, "#9dbbe6", 'stroke="#1b4f9f" stroke-width="2" stroke-dasharray="6 5"');
     if (la("B")) h += r(X(4), Y(66 + 25.5), 2.3 * 12, 2.3 * 51, C.bleu, BORD) + '<g data-g="cB"></g>' + r(X(16), Y(70), 2.3 * 13, 2.3 * 8, C.bleu, BORD);
     if (la("D")) h += r(X(50), Y(70), 2.3 * 17, 2.3 * 8, C.rouge, BORD) + '<g data-g="cD"></g>'; if (la("C")) h += r(X(28), Y(74), 2.3 * 24, 2.3 * 16, C.bleu, BORD) + '<g data-g="cC"></g>';
-    if (la("F") && S.capot) h += r(X(-10) - 4, Y(108), 2.3 * 87 + 8, 9, "#9fd0ea", 'opacity=".85" stroke="#4d8fb3" stroke-width="2"') + r(X(0), Y(104), 2.3 * 66, Y(0) - Y(104), "#9fd0ea", 'opacity=".22"') + r(X(3), Y(112), 12, 10, C.metal, BORD) + r(X(58), Y(112), 12, 10, C.metal, BORD);
+    if (la("F") && S.capot) h += r(X(-10) - 4, Y(108), 2.3 * 87 + 8, 9, "#9fd0ea", 'opacity=".85" stroke="#4d8fb3" stroke-width="2"') + r(X(0), Y(104), 2.3 * 66, Y(0) - Y(104), "#9fd0ea", 'opacity=".22"') + [3, 58].map(x => r(X(x) + 3.5, Y(108), 5, 34, C.metal) + r(X(x), Y(112), 12, 10, C.metal, BORD)).join("");
     /* Tube, trémie, trappe, bec, bac */
     const op = S.tube ? 'opacity=".22"' : "";
     if (S.tube) h += '<g data-g="vis" transform="translate(' + X(40) + "," + Y(66) + ')">' + vis(2.3, false, 0) + "</g>";
@@ -701,7 +703,7 @@ const nomH = k => NOM[k] + f(k), court = k => nomH(k).replace(/^(les |le |la |l'
 const maj = s => s.charAt(0).toUpperCase() + s.slice(1);
 const FICHE = {
   A: "Pignon A. Bleu : il fait partie de la transmission. Imprimé en 3D.", B: "Roue B. Bleue : elle fait partie de la transmission. Imprimée en 3D.", C: "Accouplement C. Bleu : il fait partie de la transmission. Imprimé en 3D.",
-  D: "Vis D. Rouge. Imprimée en 3D. Elle est cachée dans le tube.", E: "Bec E. Noir : il fait partie de la structure. Tenu par 2 vis.", F: "Capot F. Transparent : on voit les engrenages sans pouvoir les toucher. Tenu par 2 vis.",
+  D: "Vis D. Rouge. Imprimée en 3D. Elle est cachée dans le tube.", E: "Bec E. Noir : il fait partie de la structure. Tenu par 2 vis.", F: "Capot F. Transparent : on voit les engrenages sans pouvoir les toucher. Posé sur les deux flasques en bois. Tenu par 2 vis, dans 2 équerres noires.",
   G: "Trappe G. En tilleul, découpée au laser. Elle coulisse.", K: "Manivelle K. Jaune : c'est là que l'on pose la main.", P: "Piles P. Deux piles rechargeables AA.", I: "Interrupteur I. Boîtier jaune : c'est là que l'on pose la main.", M: "Moteur M. Le moteur et ses petits engrenages sont dans le même boîtier."
 };
 const FONC = ["laisse passer ou coupe le courant", "pousse les perles vers le bec", "fournit l'énergie électrique", "relie la roue à la vis pour qu'elles tournent ensemble", "transforme l'énergie électrique en rotation", "laisse tomber plus ou moins de perles dans le tube", "transmettent la rotation en la ralentissant"];
@@ -1150,7 +1152,7 @@ new (window.ResizeObserver || function () { this.observe = () => {}; })(() => { 
 if (/^[1-9]$/.test(Q.get("d") || "")) { const n = +Q.get("d"); S.poste = n > 6 ? "manivelle" : "moteur"; prendre(n); if (S.e === "accueil") S.e = "decouvrir"; }
 const h0 = location.hash.slice(1); remplirQuiz(); if (S.e !== "accueil" && (!S.d || permis(S.e))) S.e = "accueil"; if (h0 && h0 !== S.e && (ETAPES.includes(h0) || h0 === "accueil") && !permis(h0)) S.e = h0;
 peindre();
-window.P14 = { version: "2026-12-29a" };
+window.P14 = { version: "2026-12-30a" };
 })();
 </script>
 </body>
