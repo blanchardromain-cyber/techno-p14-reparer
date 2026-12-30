@@ -459,8 +459,8 @@ body[data-vue=dessin] [data-tour],body[data-vue=dessin] .v3,body:not([data-vue=d
       <section class="carte" id="e-constater" hidden data-etapes>
         <h2 tabindex="-1">2. Constater</h2>
         <div class="etape">
-          <p class="m-moteur" data-consigne>Ouvre la trappe G <i class="f f-G"></i>. Allume 10 secondes. Regarde à travers la vitre, puis regarde le bac. Ferme la trappe.</p>
-          <p class="m-manivelle" data-consigne>Ouvre la trappe G <i class="f f-G"></i>. Tourne la manivelle, 10 tours. Regarde à travers la vitre, puis regarde le bac. Ferme la trappe.</p>
+          <p class="m-moteur" data-consigne>Ouvre la trappe G <i class="f f-G"></i> : on la tire jusqu'à ce qu'elle s'arrête. Allume 10 secondes. Regarde à travers la vitre, puis regarde le bac. Ferme la trappe : on la pousse à fond.</p>
+          <p class="m-manivelle" data-consigne>Ouvre la trappe G <i class="f f-G"></i> : on la tire jusqu'à ce qu'elle s'arrête. Tourne la manivelle, 10 tours. Regarde à travers la vitre, puis regarde le bac. Ferme la trappe : on la pousse à fond.</p>
           <div class="actions gauche">
             <button type="button" class="sec" id="b-trappe" aria-pressed="false">Ouvrir la trappe G <i class="f f-G"></i></button>
             <button type="button" class="go" id="b-essai"><span class="m-moteur">Allumer 10 secondes</span><span class="m-manivelle">Tourner 10 tours</span></button>
@@ -567,7 +567,7 @@ body[data-vue=dessin] [data-tour],body[data-vue=dessin] .v3,body:not([data-vue=d
   </div>
 </div>
 </main>
-<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-30c</span></footer>
+<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-30d</span></footer>
 <div id="impression" aria-hidden="true"></div>
 <script>window.CONFORT_LECTURE={hote:"#barre",racine:"#page",fonts:"fonts/"};window.LECTURE_IMMERSIVE={hote:"#barre",racine:"#page",sectionsFermees:"",selecteurs:"h1,h2,h3,legend,p,li,dt,dd,label,.opt b,.opt small"};</script>
 <script src="js/confort-lecture.js" defer></script>
@@ -625,9 +625,10 @@ function Dessin(boite, o) {
     /* Tube, trémie, trappe, bec, bac */
     const op = S.tube ? 'opacity=".22"' : "";
     if (S.tube) h += '<g data-g="vis" transform="translate(' + X(40) + "," + Y(66) + ')">' + vis(2.3, false, 0) + "</g>";
-    h += '<g data-g="dans"></g>' + r(X(78), Y(84), 2.3 * 112, 2.3 * 36, C.noir, BORD + " " + op) + '<path d="M' + X(98) + "," + Y(84) + " V" + Y(108) + " L" + X(80) + "," + Y(146) + " H" + X(148) + " L" + X(130) + "," + Y(108) + " V" + Y(84) + ' Z" fill="' + C.noir + '" ' + BORD + " " + op + "/>";
-    h += '<path d="M' + X(100) + "," + Y(110) + " L" + X(86) + "," + Y(141) + " H" + X(142) + " L" + X(128) + "," + Y(110) + ' Z" fill="#2f353d"/><g>' + [...Array(38)].map((_, i) => { const l = Math.floor(i / 8), q = i % 8; return '<circle cx="' + (X(103 - 1.7 * l) + (q + (l % 2) * .4) * (8.2 + l * 1.1)) + '" cy="' + (Y(112) - l * 13) + '" r="6" fill="' + COUL[(i * 5 + l) % 6] + '"/>'; }).join("") + "</g>";
-    h += '<g data-g="G" transform="translate(' + (S.trappe ? 60 : 0) + ',0)">' + r(X(94), Y(106), 2.3 * 58, 11, C.tilleul, BORD) + "</g>" + (S.trappe ? r(X(101), Y(105), 2.3 * 26, 9, "#2f353d") + [0, 1, 2, 3].map(i => '<circle cx="' + (X(104) + i * 16) + '" cy="' + (Y(103) + 1) + '" r="5" fill="' + COUL[i] + '"/>').join("") : "");
+    h += '<g data-g="dans"></g>' + r(X(78), Y(84), 2.3 * 112, 2.3 * 36, C.noir, BORD + " " + op) + '<path d="M' + X(78) + "," + Y(84) + " V" + Y(146) + " H" + X(149) + " L" + X(125) + "," + Y(114) + " V" + Y(84) + ' Z" fill="' + C.noir + '" ' + BORD + " " + op + "/>";
+    h += '<path d="M' + X(84) + "," + Y(102) + " L" + X(81) + "," + Y(143) + " H" + X(145) + " L" + X(114) + "," + Y(102) + ' Z" fill="#2f353d"/><g>' + [0, 1, 2, 3, 4, 5].map(l => { const z = 105 + l * 5.4, a = 84 - .075 * (z - 104), n = Math.floor((30 + .88 * (z - 104)) / 5); return [...Array(n)].map((_, q) => '<circle cx="' + (X(a + 2.7) + q * 11.5) + '" cy="' + Y(z) + '" r="6" fill="' + COUL[(q * 5 + l * 3) % 6] + '"/>').join(""); }).join("") + "</g>";
+    /* Trappe : poussée contre le flasque 2 elle couvre le passage, tirée jusqu'à sa butée elle l'ouvre */
+    h += (S.trappe ? r(X(84), Y(102), 2.3 * 12, 2.3 * 18, "#2f353d") + [0, 1, 2, 3, 4, 5].map(i => '<circle cx="' + (X(87) + i % 2 * 13) + '" cy="' + (Y(100) + Math.floor(i / 2) * 13) + '" r="5" fill="' + COUL[i] + '"/>').join("") : "") + '<g data-g="G" transform="translate(' + (S.trappe ? 2.3 * 17.8 : 0) + ',0)">' + r(X(78), Y(102), 2.3 * 82, 11, C.tilleul, BORD) + "</g>";
     h += r(X(190), Y(104), 27, Y(0) - Y(104), C.bois, BORD); if (la("E")) h += '<path d="M' + X(202) + "," + Y(86) + " H" + X(217) + " V" + Y(48) + " H" + X(206) + " V" + Y(52) + " H" + X(202) + ' Z" fill="' + C.noir + '" ' + BORD + "/>" + r(X(217), Y(81), 9, 12, C.metal, BORD) + r(X(217), Y(58), 9, 12, C.metal, BORD);
     h += '<g data-g="chute"></g>' + r(X(203), Y(38), 2.3 * 38, 2.3 * 38, "#4b525c", 'fill-opacity=".22" stroke="#4b525c" stroke-width="3"') + '<g data-g="bac"></g>';
     /* Pièces posées sur la table */
@@ -671,7 +672,7 @@ function Dessin(boite, o) {
     stop() { S.m = null; S.chutes = []; const f = S.fin; S.fin = null; if (f) f(false); if (!S.comp) bouge(); },
     points(poste) {
       const l = boite.clientWidth, h = boite.clientHeight, k = Math.min(l / 900, h / 600), dx = (l - 900 * k) / 2, dy = (h - 600 * k) / 2, R = {}, s = x => S.sorties.includes(x);
-      const P = { A: s("A") ? CASE.A : [FA[0] + 34, FA[1] - 22], B: s("B") ? CASE.B : [FB[0] - 40, FB[1] - 40], C: s("C") ? CASE.C : [X(40), Y(80)], D: s("D") ? [CASE.D[0] + 120, CASE.D[1]] : [X(150), Y(66)], E: s("E") ? CASE.E : [X(210), Y(92)], F: s("F") ? CASE.F : [X(33), Y(108)], G: [X(160), Y(108)], K: [X(-34), Y(100)], P: [X(-74), Y(6)], I: s("I") ? CASE.I : [X(-22), Y(18)], M: [X(-29), Y(84)] };
+      const P = { A: s("A") ? CASE.A : [FA[0] + 34, FA[1] - 22], B: s("B") ? CASE.B : [FB[0] - 40, FB[1] - 40], C: s("C") ? CASE.C : [X(40), Y(80)], D: s("D") ? [CASE.D[0] + 120, CASE.D[1]] : [X(150), Y(66)], E: s("E") ? CASE.E : [X(210), Y(92)], F: s("F") ? CASE.F : [X(33), Y(108)], G: [X(152), Y(100)], K: [X(-34), Y(100)], P: [X(-74), Y(6)], I: s("I") ? CASE.I : [X(-22), Y(18)], M: [X(-29), Y(84)] };
       for (const q in P) R[q] = [dx + P[q][0] * k, dy + P[q][1] * k]; return R;
     }, etat: () => ({ ...S })
   };
@@ -718,7 +719,7 @@ const FICHE = {
   1: "1. Carte Arduino et shield Grove, dans leur boîtier translucide. Posé sur la table, jamais fixé.", 2: "2. Bouton. Il envoie un signal à la carte.", 3: "3. Afficheur. Il montre un nombre.", 4: "4. Relais. La carte le commande. Il prend la place de l'interrupteur I.",
   A: "Pignon A. Bleu : il fait partie de la transmission. Imprimé en 3D.", B: "Roue B. Bleue : elle fait partie de la transmission. Imprimée en 3D.", C: "Accouplement C. Bleu : il fait partie de la transmission. Imprimé en 3D.",
   D: "Vis D. Rouge. Imprimée en 3D. Elle est cachée dans le tube.", E: "Bec E. Noir : il fait partie de la structure. Tenu par 2 vis.", F: "Capot F. Transparent : on voit les engrenages sans pouvoir les toucher. Posé sur les deux flasques en bois. Tenu par 2 vis, dans 2 équerres noires.",
-  G: "Trappe G. En tilleul, découpée au laser. Elle coulisse.", K: "Manivelle K. Jaune : c'est là que l'on pose la main.", P: "Piles P. Deux piles rechargeables AA.", I: "Interrupteur I. Boîtier jaune : c'est là que l'on pose la main.", M: "Moteur M. Le moteur et ses petits engrenages sont dans le même boîtier."
+  G: "Trappe G. En tilleul, découpée au laser. On la tire pour ouvrir, on la pousse pour fermer. Elle s'arrête en butée : elle ne sort pas du tube.", K: "Manivelle K. Jaune : c'est là que l'on pose la main.", P: "Piles P. Deux piles rechargeables AA.", I: "Interrupteur I. Boîtier jaune : c'est là que l'on pose la main.", M: "Moteur M. Le moteur et ses petits engrenages sont dans le même boîtier."
 };
 const FONC = ["laisse passer ou coupe le courant", "pousse les perles vers le bec", "fournit l'énergie électrique", "relie la roue à la vis pour qu'elles tournent ensemble", "transforme l'énergie électrique en rotation", "laisse tomber plus ou moins de perles dans le tube", "transmettent la rotation en la ralentissant"];
 const COMPO = [["P", "Piles P"], ["I", "Interrupteur I"], ["M", "Moteur M"], ["AB", "Pignon A" + f("A") + " et roue B" + f("B")], ["C", "Accouplement C" + f("C")], ["D", "Vis D" + f("D")], ["G", "Trappe G" + f("G")]];
@@ -1173,7 +1174,7 @@ new (window.ResizeObserver || function () { this.observe = () => {}; })(() => { 
 if (/^[1-9]$/.test(Q.get("d") || "")) { const n = +Q.get("d"); S.poste = n > 6 ? "manivelle" : "moteur"; prendre(n); if (S.e === "accueil") S.e = "decouvrir"; }
 const h0 = location.hash.slice(1); remplirQuiz(); if (S.e !== "accueil" && (!S.d || permis(S.e))) S.e = "accueil"; if (h0 && h0 !== S.e && (ETAPES.includes(h0) || h0 === "accueil") && !permis(h0)) S.e = h0;
 peindre();
-window.P14 = { version: "2026-12-30c" };
+window.P14 = { version: "2026-12-30d" };
 })();
 </script>
 </body>
