@@ -567,7 +567,7 @@ body[data-vue=dessin] [data-tour],body[data-vue=dessin] .v3,body:not([data-vue=d
   </div>
 </div>
 </main>
-<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-30d</span></footer>
+<footer>Romain Blanchard, professeur de Technologie. Activité d'entraînement, sans note. Rien n'est envoyé sur internet. <span>build 2026-12-30e</span></footer>
 <div id="impression" aria-hidden="true"></div>
 <script>window.CONFORT_LECTURE={hote:"#barre",racine:"#page",fonts:"fonts/"};window.LECTURE_IMMERSIVE={hote:"#barre",racine:"#page",sectionsFermees:"",selecteurs:"h1,h2,h3,legend,p,li,dt,dd,label,.opt b,.opt small"};</script>
 <script src="js/confort-lecture.js" defer></script>
@@ -775,7 +775,7 @@ const dehors = () => { const m = D().m, L = ["E", "D", "F", "C", "B", "A", "R", 
 function synchro(sansAnim) {
   if (!V) return; const e = S.e, d = D(), alt = {}, x = d && S.n && e !== "decouvrir" ? sec().x : "";
   if (MECA.includes(x) && !((e === "reparer" || e === "valider") && d.change.includes(x))) alt[x] = true;
-  V.variante(S.poste); V.pieces(alt); V.trappe(!!(d && d.trappe) || occupe === "sain"); V.capot(!capotCache); V.voirTube(tubeVu && e === "decouvrir"); V.vider(!!(d && d.m.tube && (e === "reparer" || e === "valider")));
+  V.variante(S.poste); V.pieces(alt); V.trappe(!!(d && d.trappe) || occupe === "sain"); V.capot(!capotCache); V.voirTube(tubeVu && e === "decouvrir"); V.vider(e === "decouvrir" ? occupe !== "sain" : !!(d && d.m.tube && (e === "reparer" || e === "valider")));
   V.sorties(e === "reparer" || e === "valider" ? dehors() : [], sansAnim);
   V.deux(e === "constater" || e === "valider"); $("#scene").classList.toggle("deux-vues", genre === "3d" && (e === "constater" || e === "valider"));
   if (loupe) V.comparer(loupe, alt[loupe]); else V.comparer(null);
@@ -1174,7 +1174,7 @@ new (window.ResizeObserver || function () { this.observe = () => {}; })(() => { 
 if (/^[1-9]$/.test(Q.get("d") || "")) { const n = +Q.get("d"); S.poste = n > 6 ? "manivelle" : "moteur"; prendre(n); if (S.e === "accueil") S.e = "decouvrir"; }
 const h0 = location.hash.slice(1); remplirQuiz(); if (S.e !== "accueil" && (!S.d || permis(S.e))) S.e = "accueil"; if (h0 && h0 !== S.e && (ETAPES.includes(h0) || h0 === "accueil") && !permis(h0)) S.e = h0;
 peindre();
-window.P14 = { version: "2026-12-30d" };
+window.P14 = { version: "2026-12-30e" };
 })();
 </script>
 </body>
